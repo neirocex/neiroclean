@@ -479,13 +479,17 @@ def setup(dp, bot, admins):
                           BotCommand(command="nc_stats", description="NeiroClean: статистика"),
                           BotCommand(command="nc_check", description="NeiroClean: проверить подписки"),
                           BotCommand(command="nc_user", description="NeiroClean: пользователь по ID/@нику")]
-            base = await bot.get_my_commands()
-            names = {c.command for c in base}
-            merged = list(base) + [c for c in ours_user if c.command not in names]
-            await bot.set_my_commands(merged)
-            for a in admins:
-                await bot.set_my_commands(merged + [c for c in ours_admin if c.command not in names],
-                                          scope=BotCommandScopeChat(chat_id=a))
+            # Меню может быть задано отдельно для русского языка — обновляем и общее, и русское
+            for lang in (None, "ru"):
+                base = await bot.get_my_commands(language_code=lang)
+                if lang and not base:
+                    continue
+                names = {c.command for c in base}
+                merged = list(base) + [c for c in ours_user if c.command not in names]
+                await bot.set_my_commands(merged, language_code=lang)
+                for a in admins:
+                    await bot.set_my_commands(merged + [c for c in ours_admin if c.command not in names],
+                                              scope=BotCommandScopeChat(chat_id=a), language_code=lang)
         except Exception:
             log.exception("set_my_commands")
         log.warning("neiroclean_gate: веб-сервис на порту %s", PORT)
