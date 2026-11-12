@@ -33,7 +33,10 @@ public partial class MainWindow : Window
         Loaded += (_, _) =>
         {
             LoadDrives();
-            Cleaner.Log("Запуск NeiroClean");
+            Cleaner.Log("Запуск NeiroClean " + License.AppVersion.ToString(3));
+            License.Load();
+            UpdateAccount();
+            _ = RefreshLoop();
         };
     }
 
@@ -327,7 +330,7 @@ public partial class MainWindow : Window
         return false;
     }
 
-    private void OnDelete(object sender, RoutedEventArgs e)
+    private async void OnDelete(object sender, RoutedEventArgs e)
     {
         if ((Items.SelectedItem as RowItem)?.Node is not { } n) return;
         if (IsInstalledProgram(n))
@@ -335,6 +338,7 @@ public partial class MainWindow : Window
             Shell("ms-settings:appsfeatures");
             return;
         }
+        if (!await EnsureAccess("Удаление — для подписчиков Нейроцеха")) return;
         if (DeleteToBin(n)) ShowNode(_current!);
     }
 
@@ -431,10 +435,144 @@ public partial class MainWindow : Window
 
     private void OnBigExplorer(object sender, RoutedEventArgs e) => OnBigOpen(sender, null!);
 
-    private void OnBigDelete(object sender, RoutedEventArgs e)
+    private async void OnBigDelete(object sender, RoutedEventArgs e)
     {
-        if ((BigList.SelectedItem as BigItem)?.Node is { } n && DeleteToBin(n) && _current != null) ShowNode(_current);
+        if ((BigList.SelectedItem as BigItem)?.Node is not { } n) return;
+        if (!await EnsureAccess("Удаление — для подписчиков Нейроцеха")) return;
+        if (DeleteToBin(n) && _current != null) ShowNode(_current);
     }
+
+    // ================= Аккаунт и доступ =================
+
+    private TaskCompletionSource<bool>? _gateTcs;
+    private CancellationTokenSource? _gateCts;
+    private string? _gateUrl;
+
+    private void UpdateAccount()
+    {
+        var l = License.Current;
+        if (l != null)
+        {
+            AccountDot.Fill = LimeB;
+            AccountText.Text = $"  {(l.IsPro ? "PRO" : "FREE")} · {l.Name}";
+            AccountLink.Inlines.Clear();
+            AccountLink.Inlines.Add("→ мои компьютеры");
+        }
+        else
+        {
+            AccountDot.Fill = GrayB;
+            AccountText.Text = "  не активировано";
+            AccountLink.Inlines.Clear();
+            AccountLink.Inlines.Add("→ войти через Telegram");
+        }
+        UpdateBtn.Visibility = License.UpdateAvailable ? Visibility.Visible : Visibility.Collapsed;
+        if (License.UpdateAvailable) UpdateBtn.Content = $"↑ ВЕРСИЯ {License.LatestVersion}";
+    }
+
+    private async Task RefreshLoop()
+    {
+        while (true)
+        {
+            if (File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NeiroClean", "license.dat")))
+            {
+                var r = await License.RefreshAsync();
+                Cleaner.Log("Проверка подписки: " + r);
+                if (r == License.RefreshResult.NoSubscription)
+                {
+                    MessageBox.Show(this,
+                        "Похоже, ты отписался от канала @neirocexx — чистка в NeiroClean отключена.\n\nПодпишись снова и нажми «Войти через Telegram».",
+                        "NeiroClean", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else if (r == License.RefreshResult.Offline && License.Current == null)
+                {
+                    // Ключ истёк, а сервер недоступен — просто попросим войти при следующей чистке
+                }
+                UpdateAccount();
+            }
+            await Task.Delay(TimeSpan.FromHours(6));
+        }
+    }
+
+    /// <summary>Есть доступ — сразу true. Нет — показываем вход через Telegram и ждём.</summary>
+    private Task<bool> EnsureAccess(string title)
+    {
+        if (License.Current != null) return Task.FromResult(true);
+        GateTitle.Text = title;
+        GateStatus.Text = "";
+        GateLinkLine.Visibility = Visibility.Collapsed;
+        GateBtn.IsEnabled = true;
+        Gate.Visibility = Visibility.Visible;
+        _gateTcs = new TaskCompletionSource<bool>();
+        return _gateTcs.Task;
+    }
+
+    private async void OnGateLogin(object sender, RoutedEventArgs e)
+    {
+        GateBtn.IsEnabled = false;
+        GateStatus.Text = "Связываюсь с сервером…";
+        try
+        {
+            var start = await License.BeginAsync();
+            if (start == null) throw new Exception("сервер не ответил");
+            _gateUrl = start.Url;
+            Shell(start.Url);
+            GateStatus.Text = "Открыл Telegram. Нажми «Запустить» в боте — программа активируется сама.";
+            GateLinkLine.Visibility = Visibility.Visible;
+
+            _gateCts?.Cancel();
+            _gateCts = new CancellationTokenSource(TimeSpan.FromMinutes(15));
+            var ok = await License.WaitAsync(start.Code, _gateCts.Token);
+            if (ok)
+            {
+                Cleaner.Log("Активировано: " + License.Current?.Name);
+                UpdateAccount();
+                Gate.Visibility = Visibility.Collapsed;
+                _gateTcs?.TrySetResult(true);
+                _gateTcs = null;
+            }
+            else if (Gate.Visibility == Visibility.Visible)
+            {
+                GateStatus.Text = "Время ожидания вышло. Нажми «Войти через Telegram» ещё раз.";
+                GateBtn.IsEnabled = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Cleaner.Log("Вход: " + ex.Message);
+            GateStatus.Text = "Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз.";
+            GateBtn.IsEnabled = true;
+        }
+    }
+
+    private void OnGateLink(object sender, RoutedEventArgs e)
+    {
+        if (_gateUrl == null) return;
+        try { Clipboard.SetText(_gateUrl); } catch { }
+        Shell(_gateUrl);
+        GateStatus.Text = "Ссылка скопирована — вставь её в Telegram, если он не открылся сам.";
+    }
+
+    private void OnGateClose(object sender, RoutedEventArgs e)
+    {
+        _gateCts?.Cancel();
+        Gate.Visibility = Visibility.Collapsed;
+        _gateTcs?.TrySetResult(License.Current != null);
+        _gateTcs = null;
+    }
+
+    private async void OnAccount(object sender, RoutedEventArgs e)
+    {
+        if (License.Current != null)
+        {
+            Shell("https://t.me/vrekki_bot");
+            MessageBox.Show(this, "В боте напиши /devices — там список твоих компьютеров.", "NeiroClean");
+            return;
+        }
+        await EnsureAccess("Вход в NeiroClean");
+        UpdateAccount();
+    }
+
+    private void OnUpdate(object sender, RoutedEventArgs e) => Shell(License.BotUrl);
 
     // ================= Типы файлов =================
 
@@ -523,6 +661,7 @@ public partial class MainWindow : Window
     {
         var sel = _cats.Where(c => c.Checked && c.Enabled).ToList();
         if (sel.Count == 0) return;
+        if (!await EnsureAccess("Чистка — для подписчиков Нейроцеха")) return;
 
         var hiber = sel.FirstOrDefault(c => c.Category.Id == "hiber");
         if (hiber != null && MessageBox.Show(this,
