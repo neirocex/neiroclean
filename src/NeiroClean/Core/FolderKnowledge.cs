@@ -1,3 +1,4 @@
+using System.IO;
 namespace NeiroClean.Core;
 
 public enum Level { Unknown, Safe, Careful, Danger }
