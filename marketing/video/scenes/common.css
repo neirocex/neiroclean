@@ -1,0 +1,59 @@
+@font-face{font-family:JB;src:url('JetBrainsMono-Regular.ttf');font-weight:400}
+@font-face{font-family:JB;src:url('JetBrainsMono-Bold.ttf');font-weight:700}
+@font-face{font-family:JB;src:url('JetBrainsMono-ExtraBold.ttf');font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#07080A;font-family:JB;color:#E8ECEF}
+.abs{position:absolute}
+#grid{inset:0;background-image:linear-gradient(#0f1318 2px,transparent 2px),linear-gradient(90deg,#0f1318 2px,transparent 2px);background-size:60px 60px}
+#glow{left:-200px;top:300px;width:1480px;height:1300px;background:radial-gradient(ellipse at 50% 50%,rgba(198,255,61,.10),transparent 60%)}
+#redglow{left:-200px;top:200px;width:1480px;height:1300px;background:radial-gradient(ellipse at 50% 40%,rgba(255,61,110,.16),transparent 60%)}
+:root{--lime:#C6FF3D;--red:#FF3D6E;--amber:#FFB547;--cyan:#3DF5FF;--violet:#A26BFF;--mint:#3DFF9E;--line:#1C2128;--panel:#0D0F12;--mut:#6B7480}
+
+/* верхняя плашка */
+.chip{left:60px;top:120px;height:84px;padding:0 30px;display:flex;align-items:center;gap:22px;border:3px solid var(--red);border-radius:42px;background:rgba(7,8,10,.85);font-size:32px;font-weight:700}
+.chip b{color:var(--red)}
+
+/* карточка-заголовок */
+.title{left:60px;right:60px;top:250px;padding:34px 40px;border:4px solid var(--amber);border-radius:22px;background:#0B0C0F}
+.title .h{font-size:70px;font-weight:800;line-height:1.05}
+.title .s{font-size:40px;font-weight:700;color:var(--amber);margin-top:12px}
+
+/* тёмная панель */
+.panel{left:40px;right:40px;background:var(--panel);border:3px solid var(--line);border-radius:10px;overflow:hidden}
+.panel .tb{height:80px;border-bottom:3px solid var(--line);display:flex;align-items:center;padding:0 30px;font-size:30px;font-weight:800;gap:12px}
+.panel .tb i{font-style:normal;color:var(--lime)}
+.panel .tb span{margin-left:auto;font-size:24px;font-weight:400;color:var(--mut)}
+.lab{font-size:26px;color:var(--mut);letter-spacing:1px}
+
+/* светлое окно «проводника» */
+.exp{left:40px;right:40px;background:#ECEDEF;border-radius:10px;color:#1b1d21;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.exp .bar0{height:70px;background:#dfe1e4;display:flex;align-items:center;padding:0 30px;font-size:28px;color:#444;gap:18px;border-bottom:2px solid #cfd2d6}
+.exp .bar0 .path{background:#fff;border:2px solid #c3c6cb;padding:6px 18px;border-radius:6px;flex:1}
+.frow{display:flex;align-items:center;gap:24px;padding:0 34px;height:78px;font-size:32px;border-bottom:1px solid #dcdee1}
+.frow .fi{width:46px;height:38px;border-radius:4px;flex:none;background:#F2C14E;position:relative}
+.frow .fi.f{background:#9fa4ab;width:38px;height:46px}
+.frow .sz{margin-left:auto;color:#777;font-size:28px}
+
+/* выноска */
+.callout{padding:22px 28px;background:#07080A;border:3px solid var(--lime);font-size:34px;font-weight:700;box-shadow:0 0 50px rgba(198,255,61,.35)}
+.callout em{display:block;font-style:normal;font-weight:400;font-size:28px;color:#9AA3AD;margin-top:6px}
+
+/* карта */
+.blk{position:absolute;border:3px solid;overflow:hidden}
+.blk .lb{position:absolute;left:14px;top:12px;font-size:28px;font-weight:700;line-height:1.25;background:rgba(7,8,10,.85);padding:8px 14px;border-left:5px solid currentColor;color:#fff}
+.blk .lb em{display:block;font-style:normal;font-weight:400;font-size:24px;color:currentColor}
+.tag{position:absolute;right:12px;bottom:12px;font-size:22px;font-weight:800;padding:6px 12px;color:#07080A}
+
+/* финал */
+.outro{left:0;right:0;top:560px;text-align:center}
+.outro .logo{font-size:120px;font-weight:800;letter-spacing:-2px}
+.outro .logo i{font-style:normal;color:var(--lime);text-shadow:0 0 50px rgba(198,255,61,.6)}
+.outro .free{display:inline-block;margin-top:40px;font-size:48px;font-weight:800;padding:22px 44px;background:var(--lime);color:#07080A;box-shadow:0 0 50px rgba(198,255,61,.45)}
+.outro .link{font-size:44px;margin-top:50px;color:#E8ECEF}
+.outro .link b{color:var(--lime)}
+
+/* субтитры */
+#subs{left:60px;right:60px;top:1450px;text-align:center;font-size:76px;font-weight:800;line-height:1.15;
+  text-shadow:0 6px 0 #000,0 0 30px rgba(0,0,0,.9);-webkit-text-stroke:3px #000;paint-order:stroke fill}
+#subs .w{display:inline-block;margin:0 12px}
+#subs .on{color:var(--lime)}

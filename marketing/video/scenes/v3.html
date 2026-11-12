@@ -1,0 +1,121 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+/*__CSS__*/
+/* --- ролик 4: «112 ГБ мусора» --- */
+#hero{left:0;right:0;top:560px;text-align:center}
+#hero .n{font-size:330px;font-weight:800;color:var(--lime);line-height:1;letter-spacing:-14px;text-shadow:0 0 80px rgba(198,255,61,.55)}
+#hero .n span{font-size:130px;letter-spacing:0;margin-left:16px}
+#trash{display:inline-block;margin-top:30px;font-size:84px;font-weight:800;color:var(--red);border:7px solid var(--red);padding:10px 40px;border-radius:12px;transform:rotate(-4deg);box-shadow:0 0 50px rgba(255,61,110,.4)}
+#wow{left:780px;top:450px;font-size:150px;font-weight:800;color:var(--amber);transform:rotate(12deg)}
+#rc{top:520px;height:760px}
+#rc .body{padding:34px 40px}
+.li{display:flex;align-items:baseline;gap:16px;font-size:40px;padding:24px 0;border-bottom:3px dashed #2A313A}
+.li span{color:var(--mut);font-size:28px;display:block;margin-top:6px}
+.li b{margin-left:auto;font-weight:800;font-size:46px;white-space:nowrap}
+#tot{display:flex;align-items:baseline;font-size:52px;font-weight:800;margin-top:30px;transform-origin:right center}
+#tot b{margin-left:auto;color:var(--lime);font-size:90px;text-shadow:0 0 40px rgba(198,255,61,.5)}
+#app{top:440px;height:900px}
+#map{left:24px;top:200px;right:24px;bottom:24px}
+#timer{left:24px;right:24px;top:100px;height:80px;display:flex;align-items:center;gap:24px;font-size:34px;color:var(--mut)}
+#timer b{font-size:60px;color:var(--lime);font-weight:800}
+#ch{left:60px;right:60px;top:300px;text-align:center}
+#ch .k{display:inline-block;font-size:40px;font-weight:800;background:var(--red);color:#fff;padding:12px 30px;transform:rotate(-2deg)}
+#ch .q{font-size:118px;font-weight:800;margin-top:40px;line-height:1.05}
+#cm{margin-top:60px;text-align:left;border:3px solid #2A313A;border-radius:60px;padding:28px 40px;font-size:40px;background:var(--panel);display:flex;align-items:center;gap:20px}
+#cm .av{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#3DF5FF,#A26BFF);flex:none}
+#cm .tx{color:var(--mut)}
+#cm .cur{display:inline-block;width:4px;height:46px;background:var(--lime);vertical-align:middle;margin-left:4px}
+.lb2{display:flex;align-items:center;gap:22px;margin-top:30px;font-size:40px;font-weight:800;text-align:left}
+.lb2 .bar{height:64px;border-radius:6px}
+</style></head><body>
+<div id="grid" class="abs"></div><div id="glow" class="abs"></div><div id="redglow" class="abs"></div>
+
+<div id="chip" class="abs chip" style="border-color:#C6FF3D"><span>ДИСК C · НАЙДЕНО</span><b id="chipv" style="color:#C6FF3D">0 ГБ</b></div>
+
+<div id="hero" class="abs"><div class="n"><b id="hn">0</b><span>ГБ</span></div><div id="trash">МУСОРА</div></div>
+<div id="wow" class="abs">?!</div>
+
+<div id="rc" class="abs panel"><div class="tb">ЧТО ЭТО БЫЛО<span>диск C:</span></div><div class="body">
+  <div class="li" id="l1"><div>Старая игра<span>про неё забыл</span></div><b>88 ГБ</b></div>
+  <div class="li" id="l2"><div>Образы Windows<span>скачаны «на всякий»</span></div><b>10 ГБ</b></div>
+  <div class="li" id="l3"><div>Кэш<span>копился годами</span></div><b>14,4 ГБ</b></div>
+  <div id="tot">ИТОГО<b id="tv">0 ГБ</b></div>
+</div></div>
+
+<div id="app" class="abs panel"><div class="tb">NEIRO<i>//</i>CLEAN<span>карта диска C:</span></div>
+  <div id="timer" class="abs">время поиска <b id="tm">00:00</b></div>
+  <div id="map" class="abs"></div></div>
+
+<div id="ch" class="abs"><div class="k" id="chk">ЧЕЛЛЕНДЖ</div><div class="q" id="chq">А СКОЛЬКО<br>У ТЕБЯ?</div>
+  <div id="cm"><div class="av"></div><div class="tx" id="cmt">Добавить комментарий…</div></div>
+  <div id="lbw">
+    <div class="lb2" id="lb1"><div class="bar" id="bb1" style="background:var(--lime);width:0"></div><span style="color:var(--lime)">112 ГБ</span></div>
+    <div class="lb2" id="lb2"><div class="bar" id="bb2" style="background:#2A313A;width:0"></div><span style="color:var(--mut)">ты?</span></div>
+  </div>
+</div>
+
+<div id="outro_wrap"></div>
+<div id="subs" class="abs"></div>
+<script>
+const WORDS = __WORDS__;
+/*__COMMON__*/
+$('outro_wrap').outerHTML=OUTRO_HTML;
+const BL=[
+ [0,0,560,400,'Старая игра','88 ГБ','#3DFF9E','g',1],
+ [570,0,462,250,'Windows','38 ГБ','#FF3D6E','w',0],
+ [570,260,462,140,'Образы .iso','10 ГБ','#FFB547','i',1],
+ [0,410,330,190,'Program Files','27 ГБ','#4A7A9C','p',0],
+ [340,410,300,190,'Кэш','14,4 ГБ','#3DF5FF','c',1],
+ [650,410,382,190,'Пользователи','41 ГБ','#A26BFF','u',0],
+];
+BL.forEach(b=>{const d=document.createElement('div');d.className='blk';d.id='b_'+b[7];
+  d.style.left=b[0]*0.952+'px';d.style.top=b[1]*1.1+'px';d.style.width=b[2]*0.952+'px';d.style.height=b[3]*1.1+'px';
+  d.style.borderColor=b[6];d.style.color=b[6];d.style.background=b[6]+'22';
+  d.innerHTML=`<div class=lb>${b[4]}<em>${b[5]}</em></div>`+(b[8]?`<div class="tag" id="g_${b[7]}" style="background:#C6FF3D">МОЖНО</div>`:'');
+  $('map').appendChild(d);});
+const T={rc:6.1,map:13.3,ch:19.85,out:24.5,end:27.9};
+function frame(t){
+  $('redglow').style.opacity=0.6*(1-lin(t,1.6,3.0));
+  $('glow').style.opacity=lin(t,0,1.0);
+  show($('chip'),t,0,T.out,{dy:-40});
+  const found = t<T.rc? 112*eo(lin(t,0.32,1.5)) : 112;
+  $('chipv').textContent=Math.round(found)+' ГБ';
+  // герой-число
+  show($('hero'),t,0.1,T.rc,{dy:60,scale:1});
+  $('hn').textContent=Math.round(112*eo(lin(t,0.32,1.5)));
+  $('hero').style.transform+=` scale(${1+0.05*Math.sin(lin(t,1.24,1.55)*Math.PI)})`;
+  pop($('trash'),t,1.88,{from:1.8}); $('trash').style.transform+=' rotate(-4deg)';
+  pop($('wow'),t,4.6,{from:.2}); $('wow').style.transform+=' rotate(12deg)';
+  if(t>=T.rc-0.25) $('wow').style.opacity=1-lin(t,T.rc-0.25,T.rc);
+  // чек
+  show($('rc'),t,T.rc,T.map,{dy:80});
+  const L=[['l1',6.2,88],['l2',8.48,10],['l3',10.95,14.4]]; let sum=0;
+  L.forEach(([id,a,gb])=>{ pop($(id),t,a,{from:.85,dx:-140}); sum+=gb*eo(lin(t,a+0.2,a+0.8)); });
+  $('tv').textContent=(t>=12.3? '≈112' : ru(sum,sum%1?1:0).replace(/,0$/,''))+' ГБ';
+  $('tot').style.transform=`scale(${1+0.06*Math.sin(lin(t,12.3,12.7)*Math.PI)})`;
+  // карта
+  show($('app'),t,T.map,T.ch,{dy:80});
+  const sec=Math.round(58*lin(t,13.42,15.0)); $('tm').textContent='00:'+String(sec).padStart(2,'0');
+  BL.forEach((b,i)=>{ const el=$('b_'+b[7]); const a=14.3+i*0.16; const v=eb(lin(t,a,a+0.35));
+    el.style.opacity=cl(v); el.style.transform=`scale(${0.6+0.4*v})`;
+    const big=t>=16.42&&t<18.14&&b[8]; el.style.boxShadow=big?`0 0 50px ${b[6]}`:'none';
+    el.style.filter = t>=18.14 && !b[8]? 'brightness(.45)':'none';
+    if(b[8]){ const g=eb(lin(t,18.5+i*0.1,18.85+i*0.1)); $('g_'+b[7]).style.opacity=cl(g); $('g_'+b[7]).style.transform=`scale(${0.5+0.5*g})`; }
+  });
+  // челлендж
+  show($('ch'),t,T.ch,T.out,{dy:60});
+  pop($('chk'),t,T.ch,{from:1.6}); $('chk').style.transform+=' rotate(-2deg)';
+  pop($('chq'),t,20.32,{from:.7});
+  pop($('cm'),t,21.04,{dy:60,from:.9});
+  const typed = t<21.6? '' : (t<22.0? '1' : (t<22.3? '1?':'??? ГБ'));
+  const blink = Math.floor(t*3)%2===0;
+  $('cmt').innerHTML = typed? `<span style="color:#E8ECEF;font-weight:800">${typed}</span><span class="cur" style="opacity:${blink?1:0}"></span>` : 'Добавить комментарий…';
+  show($('lbw'),t,22.8,T.out,{dy:30});
+  $('bb1').style.width=(560*eo(lin(t,22.9,23.5)))+'px';
+  $('bb2').style.width=(200+360*Math.abs(Math.sin(t*2.2))*lin(t,23.5,23.9))*(t>=23.5?1:0)+'px';
+  $('bb2').style.background = t>=23.84? '#FFB547':'#2A313A';
+  outro(t,T.out,25.09,25.89);
+  subs(t);
+}
+window.frame=frame;
+</script></body></html>

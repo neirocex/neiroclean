@@ -1,0 +1,132 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+/*__CSS__*/
+/* --- ролик 3: «Проводник показывает не всё» --- */
+#title .h{font-size:60px}
+#title{padding:24px 36px}
+#ex{top:550px;height:640px}
+.frow.ghost{color:#9aa0a8;border:3px dashed #b4b8be;margin:8px 20px;height:70px;border-radius:6px}
+.frow.ghost .fi{background:#d0d3d7}
+.frow .hid{font-size:22px;font-weight:800;padding:4px 10px;color:#fff;border-radius:4px;margin-left:14px}
+.frow.real{border:3px solid;margin:8px 20px;height:70px;border-radius:6px;background:#fff}
+#det{left:40px;right:40px;top:1205px;height:225px}
+.dpan{position:absolute;inset:0;background:var(--panel);border:3px solid var(--line);border-radius:10px;padding:20px 30px}
+.ram{display:flex;gap:14px;margin-top:18px}
+.ram i{display:block;height:90px;flex:1;border:3px solid var(--mint);border-radius:6px;background:repeating-linear-gradient(90deg,#3DFF9E33 0 14px,transparent 14px 24px)}
+.vt{display:flex;gap:12px;margin-top:16px}
+.vt div{flex:1;height:110px;border-radius:8px;background:linear-gradient(135deg,#3DF5FF55,#2A8CE033);border:2px solid #3DF5FF88;position:relative;font-size:20px;color:#9AA3AD;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+.vt div:before{content:"▶";position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-size:36px;color:#3DF5FF}
+.eq{display:flex;align-items:center;gap:30px;margin-top:10px}
+.phone{width:110px;height:170px;border:5px solid var(--violet);border-radius:20px;position:relative;flex:none}
+.phone:after{content:"";position:absolute;left:35px;right:35px;bottom:10px;height:6px;border-radius:3px;background:var(--violet)}
+.fold{width:190px;height:140px;background:#A26BFF33;border:5px solid var(--violet);border-radius:10px;flex:none}
+.chipf{display:inline-block;margin:16px 12px 0 0;padding:14px 22px;border:3px solid var(--amber);font-size:30px;font-weight:700;border-radius:8px}
+.chipf em{font-style:normal;color:var(--mut);font-size:24px;margin-left:10px}
+#app{top:520px;height:880px}
+#map{left:24px;top:104px;right:24px;bottom:24px}
+</style></head><body>
+<div id="grid" class="abs"></div><div id="glow" class="abs"></div><div id="redglow" class="abs"></div>
+
+<div id="chip" class="abs chip"><span>ДИСК C · ЗАНЯТО</span><b id="chipv">431 из 476 ГБ</b></div>
+<div id="title" class="abs title"><div class="h">ПРОВОДНИК<br>ПОКАЗЫВАЕТ НЕ ВСЁ</div><div class="s">самое тяжёлое — не видно</div></div>
+<div id="title2" class="abs title" style="border-color:#C6FF3D;padding:26px 40px"><div class="h" id="t2h" style="font-size:58px">СКРЫТЫЕ ТЯЖЕЛОВЕСЫ</div><div class="s" id="t2s" style="color:#C6FF3D">найдено: 0 из 4</div></div>
+
+<div id="ex" class="abs exp">
+  <div class="bar0">◀ ▶ <div class="path">Этот компьютер › Локальный диск (C:)</div></div>
+  <div class="frow"><div class="fi"></div>Program Files<span class="sz">папка</span></div>
+  <div class="frow"><div class="fi"></div>Windows<span class="sz">папка</span></div>
+  <div class="frow"><div class="fi"></div>Пользователи<span class="sz">папка</span></div>
+  <div id="r1" class="frow"></div>
+  <div id="r2" class="frow"></div>
+  <div id="r3" class="frow"></div>
+  <div id="r4" class="frow"></div>
+</div>
+
+<div id="det" class="abs">
+  <div class="dpan" id="p1"><div class="lab">// ВЕСИТ КАК ОПЕРАТИВНАЯ ПАМЯТЬ</div>
+    <div class="ram"><i id="m1"></i><i id="m2"></i><i id="m3"></i><i id="m4"></i></div>
+    <div style="font-size:34px;font-weight:800;margin-top:14px;color:var(--mint)" id="p1v"></div></div>
+  <div class="dpan" id="p2"><div class="lab">// ПОВТОРЫ ИЗ ИГР</div>
+    <div class="vt"><div id="v1">0 просм.</div><div id="v2">0 просм.</div><div id="v3">0 просм.</div><div id="v4">0 просм.</div><div id="v5">0 просм.</div></div></div>
+  <div class="dpan" id="p3"><div class="lab">// КОПИЯ ВЕСИТ КАК ВЕСЬ ТЕЛЕФОН</div>
+    <div class="eq"><div class="phone" id="ph"></div><div style="font-size:70px;font-weight:800;color:var(--violet)" id="eqs">=</div><div class="fold" id="fo"></div><div style="font-size:40px;font-weight:800" id="eqv">128 ГБ</div></div></div>
+  <div class="dpan" id="p4"><div class="lab">// ДАВНО НЕ НУЖНЫ</div>
+    <div><span class="chipf" id="k1">setup.exe<em>2022</em></span><span class="chipf" id="k2">фото.zip<em>2023</em></span><span class="chipf" id="k3">образ.iso<em>2021</em></span></div></div>
+</div>
+
+<div id="app" class="abs panel"><div class="tb">NEIRO<i>//</i>CLEAN<span id="appst">карта диска C:</span></div><div id="map" class="abs"></div></div>
+
+<div id="outro_wrap"></div>
+<div id="subs" class="abs"></div>
+<script>
+const WORDS = __WORDS__;
+/*__COMMON__*/
+$('outro_wrap').outerHTML=OUTRO_HTML;
+const ROWS={
+ r1:['hiberfil.sys','32 ГБ','#3DFF9E','СКРЫТЫЙ',4.78],
+ r2:['Записи игр','десятки ГБ','#3DF5FF','ЗАБЫТЫ',12.41],
+ r3:['Копия телефона','как телефон','#A26BFF','В AppData',20.33],
+ r4:['Загрузки','23 ГБ','#FFB547','ДАВНО',27.91]};
+function setRow(id,t){
+  const [nm,sz,col,tg,a]=ROWS[id], el=$(id), on=t>=a;
+  if(!on){ el.className='frow ghost'; el.innerHTML='<div class="fi f"></div>? ? ?<span class="sz">не видно</span>'; el.style.borderColor=''; el.style.boxShadow='none'; }
+  else { el.className='frow real'; el.style.borderColor=col; el.style.boxShadow=`0 0 ${30*(1-lin(t,a+0.4,a+1.5))+10}px ${col}`;
+    el.innerHTML=`<div class="fi f" style="background:${col}"></div><b>${nm}</b><span class="hid" style="background:${col};color:#07080A">${tg}</span><span class="sz" style="color:#1b1d21;font-weight:700">${sz}</span>`; }
+}
+const W=984,H=650;
+const BL=[
+ [0,0,420,380,'Копия телефона','64 ГБ','#A26BFF','bk',1,'#FFB547','ПРОВЕРЬ'],
+ [430,0,300,380,'Записи игр','41 ГБ','#3DF5FF','rec',0,'#C6FF3D','МОЖНО'],
+ [740,0,244,380,'Windows','38 ГБ','#FF3D6E','win',0,'#FF3D6E','НЕ ТРОГАТЬ'],
+ [0,390,330,260,'hiberfil.sys','32 ГБ','#3DFF9E','hib',1,'#FFB547','НАСТРОЙКИ'],
+ [340,390,330,260,'Program Files','27 ГБ','#4A7A9C','pf',0,'#FF3D6E','НЕ ТРОГАТЬ'],
+ [680,390,304,260,'Загрузки','23 ГБ','#FFB547','dl',0,'#FFB547','ПРОВЕРЬ'],
+];
+BL.forEach(b=>{const d=document.createElement('div');d.className='blk';d.id='b_'+b[7];
+  d.style.left=b[0]+'px';d.style.top=b[1]+'px';d.style.width=b[2]+'px';d.style.height=b[3]+'px';
+  d.style.borderColor=b[6];d.style.color=b[6];d.style.background=b[6]+'22';
+  d.innerHTML=`<div class=lb>${b[4]}<em>${b[5]}</em></div><div class="tag" id="h_${b[7]}" style="left:12px;right:auto;background:#fff">СКРЫТО</div><div class="tag" id="g_${b[7]}" style="background:${b[9]}">${b[10]}</div>`;
+  $('map').appendChild(d);});
+const T={h1:4.7,h2:12.3,h3:20.25,h4:27.85,map:33.5,out:41.65,end:45.5};
+function frame(t){
+  $('redglow').style.opacity=1-lin(t,T.map,T.map+0.6);
+  $('glow').style.opacity=lin(t,T.map,T.map+0.6);
+  show($('chip'),t,0,T.out,{dy:-40});
+  show($('title'),t,0.05,T.h1,{scale:1,dy:40});
+  show($('title2'),t,T.h1,T.out,{scale:1,dy:40});
+  const found=[T.h1,T.h2,T.h3,T.h4].filter(x=>t>=x+0.1).length;
+  if(t<T.map){ $('t2h').textContent='СКРЫТЫЕ ТЯЖЕЛОВЕСЫ'; $('t2s').textContent=`найдено: ${found} из 4`; }
+  else { $('t2h').textContent='ВСЁ НА ОДНОЙ КАРТЕ'; $('t2s').textContent= t>=39.18?'и что можно удалить':'включая скрытое'; }
+  // проводник
+  const ev=show($('ex'),t,0.0,T.map,{dy:80});
+  if(t<1) $('ex').style.transform=`scale(${1+0.03*eo(lin(t,0,1.4))})`;
+  ['r1','r2','r3','r4'].forEach(id=>setRow(id,t));
+  ['r1','r2','r3','r4'].forEach((id,i)=>{ if(t<ROWS[id][4]) { const g=lin(t,3.52+i*0.15,3.8+i*0.15); $(id).style.opacity=g; } else { const a=ROWS[id][4]; $(id).style.opacity=1; $(id).style.transform=`scale(${0.9+0.1*eb(lin(t,a,a+0.35))})`; } });
+  // детали
+  show($('det'),t,T.h1+0.2,T.map,{dy:40});
+  show($('p1'),t,T.h1+0.2,T.h2,{dy:20,fade:.2});
+  ['m1','m2','m3','m4'].forEach((id,i)=>{ const a= i<2? 9.14+i*0.2 : 9.98+(i-2)*0.2; pop($(id),t,a,{from:.3}); });
+  $('p1v').textContent = t>=9.98? '16–32 ГБ' : (t>=9.14? '16 ГБ…':'');
+  if(t>=11.53){ $('p1v').textContent='16–32 ГБ · и он скрыт'; }
+  show($('p2'),t,T.h2+0.1,T.h3,{dy:20,fade:.2});
+  ['v1','v2','v3','v4','v5'].forEach((id,i)=>pop($(id),t,16.75+i*0.15,{from:.4}));
+  ['v1','v2','v3','v4','v5'].forEach(id=>{$(id).style.color=t>=19.35?'#FF3D6E':'#9AA3AD';});
+  show($('p3'),t,T.h3+0.1,T.h4,{dy:20,fade:.2});
+  pop($('ph'),t,22.69,{from:.3}); pop($('eqs'),t,26.49,{from:.2}); pop($('fo'),t,26.69,{from:.3}); pop($('eqv'),t,27.05,{from:.5});
+  show($('p4'),t,T.h4+0.1,T.map,{dy:20,fade:.2});
+  pop($('k1'),t,29.35,{dy:30}); pop($('k2'),t,30.39,{dy:30}); pop($('k3'),t,31.07,{dy:30});
+  ['k1','k2','k3'].forEach(id=>{$(id).style.opacity=cl(+$(id).style.opacity)*(t>=32.6?0.45:1);});
+  // карта
+  show($('app'),t,T.map,T.out,{dy:80});
+  BL.forEach((b,i)=>{ const el=$('b_'+b[7]); const a=34.2+i*0.25; const v=eb(lin(t,a,a+0.35));
+    el.style.opacity=cl(v); el.style.transform=`scale(${0.6+0.4*v})`;
+    const hid=b[8] && t>=37.7; el.style.boxShadow=hid&&t<39.18?`0 0 ${40+20*Math.sin(t*12)}px ${b[6]}`:'none';
+    $('h_'+b[7]).style.opacity=hid?1:0;
+    const g=eb(lin(t,39.26+i*0.12,39.6+i*0.12)); $('g_'+b[7]).style.opacity=cl(g); $('g_'+b[7]).style.transform=`scale(${0.5+0.5*g})`;
+    el.style.filter = t>=39.26 && b[9]==='#FF3D6E' ? 'brightness(.6)':'none';
+  });
+  outro(t,T.out,41.78,42.7);
+  subs(t);
+}
+window.frame=frame;
+</script></body></html>

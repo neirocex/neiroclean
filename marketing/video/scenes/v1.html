@@ -1,0 +1,156 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+/*__CSS__*/
+/* --- ролик 2: «Три пожирателя» --- */
+#steps{left:60px;right:60px;top:250px;display:flex;gap:24px}
+.st{flex:1;height:210px;border:4px solid var(--line);border-radius:18px;background:#0B0C0F;padding:22px 26px;position:relative}
+.st .no{font-size:30px;font-weight:800;color:var(--mut)}
+.st .nm{font-size:34px;font-weight:800;margin-top:10px;line-height:1.1}
+.st .gb{position:absolute;right:22px;top:20px;font-size:30px;font-weight:800}
+.st.lock .nm{color:#2A313A}
+.det{top:520px;height:880px}
+.det .body{padding:30px 34px}
+.row{display:flex;align-items:center;gap:22px;height:100px;border-bottom:2px solid var(--line);font-size:36px}
+.row .ic{width:46px;height:46px;border:3px solid currentColor;border-radius:6px;flex:none}
+.row b{margin-left:auto;font-weight:800}
+.big{font-size:110px;font-weight:800;letter-spacing:-4px;line-height:1}
+.flow{display:flex;gap:16px;align-items:center;margin-top:30px}
+.fl{flex:1;height:150px;border:3px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:800;gap:10px}
+.fl .sym{font-size:56px}
+.arr{font-size:44px;color:var(--mut)}
+#thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:10px}
+.th{height:200px;border-radius:10px;position:relative;overflow:hidden}
+.th .pl{position:absolute;left:12px;bottom:10px;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.45)}
+.stamp{position:absolute;padding:20px 34px;border:6px solid;font-size:54px;font-weight:800;border-radius:10px;background:rgba(7,8,10,.88);white-space:nowrap}
+#cbtn{margin-top:40px;height:120px;display:flex;align-items:center;justify-content:center;background:var(--lime);color:#07080A;font-size:46px;font-weight:800;border-radius:6px;box-shadow:0 0 50px rgba(198,255,61,.45)}
+#cprog{margin-top:26px;height:14px;background:var(--line);position:relative}
+#cprog i{position:absolute;left:0;top:0;bottom:0;background:var(--lime);box-shadow:0 0 20px var(--lime)}
+.cb{width:44px;height:44px;border:3px solid var(--lime);border-radius:4px;flex:none;position:relative}
+.cb i{position:absolute;inset:7px;background:var(--lime);border-radius:2px}
+</style></head><body>
+<div id="grid" class="abs"></div><div id="glow" class="abs"></div><div id="redglow" class="abs"></div>
+
+<div id="chip" class="abs chip"><span>ДИСК C · СВОБОДНО</span><b id="chipv">3,1 ГБ</b></div>
+<div id="title" class="abs title"><div class="h">3 ПОЖИРАТЕЛЯ<br>ДИСКА C</div><div class="s">едят место тихо, каждый день</div></div>
+
+<div id="steps" class="abs">
+  <div class="st" id="s1"><div class="no">01</div><div class="nm" id="s1n">???</div><div class="gb" id="s1g"></div></div>
+  <div class="st" id="s2"><div class="no">02</div><div class="nm" id="s2n">???</div><div class="gb" id="s2g"></div></div>
+  <div class="st" id="s3"><div class="no">03</div><div class="nm" id="s3n">???</div><div class="gb" id="s3g"></div></div>
+</div>
+
+<!-- 01 кэш видеокарты -->
+<div id="d1" class="abs panel det"><div class="tb">КЭШ ВИДЕОКАРТЫ<span>шейдеры игр</span></div><div class="body">
+  <div class="lab">// ПОСЛЕ КАЖДОЙ ИГРЫ ОСТАЁТСЯ</div>
+  <div class="row" id="g1" style="color:var(--violet)"><div class="ic"></div><span style="color:#E8ECEF">Игра 1 · шейдеры</span><b>1,9 ГБ</b></div>
+  <div class="row" id="g2" style="color:var(--violet)"><div class="ic"></div><span style="color:#E8ECEF">Игра 2 · шейдеры</span><b>1,4 ГБ</b></div>
+  <div class="row" id="g3" style="color:var(--violet)"><div class="ic"></div><span style="color:#E8ECEF">Игра 3 · шейдеры</span><b>1,1 ГБ</b></div>
+  <div class="row" id="g4" style="color:var(--violet)"><div class="ic"></div><span style="color:#E8ECEF">DXCache</span><b>1,3 ГБ</b></div>
+  <div class="row" id="g5" style="color:var(--violet)"><div class="ic"></div><span style="color:#E8ECEF">GLCache</span><b>0,8 ГБ</b></div>
+  <div style="margin-top:34px" class="lab">// У МЕНЯ</div>
+  <div class="big" id="d1n" style="color:var(--violet);margin-top:8px">0 ГБ</div>
+</div></div>
+
+<!-- 02 обновления -->
+<div id="d2" class="abs panel det"><div class="tb">ОБНОВЛЕНИЯ WINDOWS<span>SoftwareDistribution</span></div><div class="body">
+  <div class="lab">// ЧТО ДЕЛАЕТ СИСТЕМА</div>
+  <div class="flow">
+    <div class="fl" id="f1"><div class="sym">⇩</div>скачала</div><div class="arr" id="a1">→</div>
+    <div class="fl" id="f2"><div class="sym">⚙</div>поставила</div><div class="arr" id="a2">→</div>
+    <div class="fl" id="f3" style="border-color:var(--amber);color:var(--amber)"><div class="sym">▣</div>оставила</div>
+  </div>
+  <div style="margin-top:44px" class="lab">// ЛЕЖИТ ПОСЛЕ УСТАНОВКИ</div>
+  <div class="row" id="u1" style="color:var(--amber)"><div class="ic"></div><span style="color:#E8ECEF">накопительное · март</span><b>1,4 ГБ</b></div>
+  <div class="row" id="u2" style="color:var(--amber)"><div class="ic"></div><span style="color:#E8ECEF">накопительное · июнь</span><b>1,6 ГБ</b></div>
+  <div class="row" id="u3" style="color:var(--amber)"><div class="ic"></div><span style="color:#E8ECEF">накопительное · сент.</span><b>1,6 ГБ</b></div>
+  <div class="big" id="d2n" style="color:var(--amber);margin-top:30px">+0 ГБ</div>
+</div></div>
+
+<!-- 03 мессенджеры -->
+<div id="d3" class="abs panel det"><div class="tb">КЭШ ЧАТОВ<span>фото · видео · кружки</span></div><div class="body" style="position:relative">
+  <div class="lab">// ВСЁ, ЧТО ТЫ ПРОЛИСТАЛ</div>
+  <div id="thumbs"></div>
+  <div class="stamp" id="hide" style="left:110px;top:250px;border-color:var(--red);color:var(--red);transform:rotate(-6deg)">ЛУЧШЕ НЕ ОТКРЫВАТЬ</div>
+  <div class="stamp" id="forever" style="left:170px;top:460px;border-color:var(--amber);color:var(--amber);transform:rotate(4deg)">ХРАНИТСЯ ∞</div>
+</div></div>
+
+<!-- чистка -->
+<div id="cl" class="abs panel det" style="height:820px"><div class="tb">БЕЗОПАСНАЯ ЧИСТКА<span>белый список</span></div><div class="body">
+  <div class="row" id="c1"><div class="cb"><i></i></div>Кэш видеокарты<b>6,5 ГБ</b></div>
+  <div class="row" id="c2"><div class="cb"><i></i></div>Обновления Windows<b>4,6 ГБ</b></div>
+  <div class="row" id="c3"><div class="cb"><i></i></div>Кэш чатов<b>0,9 ГБ</b></div>
+  <div id="cbtn">ОЧИСТИТЬ</div>
+  <div id="cprog"><i id="cprogi"></i></div>
+  <div id="safe" style="margin-top:40px;font-size:40px;font-weight:800;color:var(--lime);text-align:center">✓ важное не задето</div>
+</div></div>
+
+<div id="outro_wrap"></div>
+<div id="subs" class="abs"></div>
+<script>
+const WORDS = __WORDS__;
+/*__COMMON__*/
+$('outro_wrap').outerHTML=OUTRO_HTML;
+const COLS=['#FF3D6E','#3DF5FF','#A26BFF','#FFB547','#3DFF9E','#2A8CE0'];
+for(let i=0;i<12;i++){const d=document.createElement('div');d.className='th';d.id='t'+i;
+  const a=COLS[i%6],b=COLS[(i*5+2)%6];d.style.background=`linear-gradient(${35+i*40}deg,${a}aa,${b}55)`;
+  if(i%3===1)d.innerHTML='<div class="pl"></div>';$('thumbs').appendChild(d);}
+const T={sec1:3.55,sec2:10.62,sec3:18.15,clean:29.0,out:32.95,end:36.2};
+function frame(t){
+  $('redglow').style.opacity=1-lin(t,29.0,29.8);
+  $('glow').style.opacity=lin(t,29.0,29.8);
+  // плашка
+  show($('chip'),t,0,T.out,{dy:-40});
+  const w=eo(lin(t,30.6,31.4)), win=t>=30.6;
+  $('chipv').textContent=ru(3.1+12.0*w)+' ГБ';
+  $('chipv').style.color=win?'#C6FF3D':'#FF3D6E'; $('chip').style.borderColor=win?'#C6FF3D':'#FF3D6E';
+  // заголовок
+  show($('title'),t,0.05,T.sec1,{scale:1,dy:40});
+  // три карточки
+  const sv=show($('steps'),t,0.9,T.clean,{dy:40});
+  [['s1',T.sec1,T.sec2,'#A26BFF','Кэш видео&shy;карты',9.28,'6,5 ГБ'],
+   ['s2',T.sec2,T.sec3,'#FFB547','Обновления Windows',17.17,'4,6 ГБ'],
+   ['s3',T.sec3,T.clean,'#FF3D6E','Мессен&shy;джеры',26.26,'0,9 ГБ']].forEach(([id,a,b,col,nm,tg,gb],k)=>{
+    const el=$(id); const act=t>=a&&t<b, done=t>=b, open=t>=a;
+    const ap=eb(lin(t,1.0+k*0.25,1.35+k*0.25));
+    el.style.opacity=cl(ap)*(act||!open?1:0.55)*(t<T.sec1?1:1);
+    el.style.transform=`scale(${(0.7+0.3*ap)*(act?1.04:1)})`;
+    el.style.borderColor=open?col:'#1C2128'; el.style.boxShadow=act?`0 0 40px ${col}66`:'none';
+    $(id+'n').innerHTML=open?nm:'???'; $(id+'n').style.color=open?'#E8ECEF':'#2A313A';
+    $(id+'g').textContent=t>=tg?gb:''; $(id+'g').style.color=col;
+    if(t>=a&&t<a+0.3) el.style.transform+=` rotate(${Math.sin((t-a)/0.3*Math.PI*3)*2}deg)`;
+  });
+  $('steps').style.top=(640-390*eo(lin(t,3.25,3.7)))+'px';
+  // 01
+  show($('d1'),t,T.sec1+0.1,T.sec2,{dy:80});
+  const sk=(el,a)=>{ if(t<a){ el.style.opacity=0.12; el.style.visibility='visible'; el.style.transform='none'; } };
+  ['g1','g2','g3','g4','g5'].forEach((id,i)=>{pop($(id),t,5.84+i*0.32,{from:.8,dx:-120}); sk($(id),5.84+i*0.32);});
+  $('d1n').style.visibility=t>=9.2?'visible':'hidden';
+  const n1=eo(lin(t,9.28,9.95)); $('d1n').textContent=ru(6.5*n1)+' ГБ';
+  $('d1n').style.transform=`scale(${1+0.08*Math.sin(lin(t,9.28,9.6)*Math.PI)})`;
+  // 02
+  show($('d2'),t,T.sec2+0.1,T.sec3,{dy:80});
+  pop($('f1'),t,13.58); pop($('a1'),t,14.2,{dx:-30}); pop($('f2'),t,14.5); pop($('a2'),t,15.1,{dx:-30}); pop($('f3'),t,15.9,{from:.3});
+  [['f1',13.58],['f2',14.5],['f3',15.9],['a1',14.2],['a2',15.1]].forEach(([id,a])=>sk($(id),a));
+  $('d2n').style.visibility=t>=17.1?'visible':'hidden';
+  shake($('f3'),t,16.0,16.5,10);
+  ['u1','u2','u3'].forEach((id,i)=>{pop($(id),t,16.2+i*0.25,{from:.8,dx:-120}); sk($(id),16.2+i*0.25);});
+  const n2=eo(lin(t,17.17,17.8)); $('d2n').textContent='+'+ru(4.6*n2)+' ГБ';
+  // 03
+  show($('d3'),t,T.sec3+0.1,T.clean,{dy:80});
+  const blur = 18*eo(lin(t,23.15,23.6));
+  for(let i=0;i<12;i++){ const el=$('t'+i); pop(el,t,20.3+i*0.17,{from:.4}); el.style.filter=`blur(${blur}px) brightness(${t>=26.26?0.6:1})`; }
+  pop($('hide'),t,24.63,{from:1.6});
+  pop($('forever'),t,27.78,{from:1.6});
+  // чистка
+  show($('cl'),t,T.clean,T.out,{dy:80});
+  ['c1','c2','c3'].forEach((id,i)=>pop($(id),t,29.15+i*0.15,{from:.85,dx:-80}));
+  const pr=lin(t,30.4,30.52)-lin(t,30.52,30.7); $('cbtn').style.transform=`scale(${1-0.06*pr})`;
+  $('cprogi').style.width=(eo(lin(t,30.55,31.3))*100)+'%';
+  pop($('safe'),t,31.33,{from:.5});
+  // финал
+  outro(t,T.out,33.65,34.29);
+  if(t>=T.out){ $('steps').style.visibility='hidden'; }
+  subs(t);
+}
+window.frame=frame;
+</script></body></html>

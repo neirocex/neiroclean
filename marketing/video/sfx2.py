@@ -1,0 +1,89 @@
+# Синтез звуков по списку событий. python3 sfx2.py v1  → work/v1_sfx.wav
+import numpy as np, soundfile as sf, sys
+SR = 48000
+rng = np.random.default_rng(7)
+def env(n,a=0.005,r=0.2):
+    t=np.arange(n)/SR; return np.minimum(1,t/a)*np.exp(-t/r)
+def boom(d=0.9):
+    n=int(SR*d); t=np.arange(n)/SR; f=110*np.exp(-t*6)+40
+    return np.sin(2*np.pi*np.cumsum(f)/SR)*env(n,0.002,0.35)
+def whoosh(d=0.45,up=True):
+    n=int(SR*d); x=rng.standard_normal(n); y=np.zeros(n); lp=0
+    fs=np.linspace(400,4000,n) if up else np.linspace(4000,400,n)
+    for i in range(n):
+        a=np.exp(-2*np.pi*fs[i]/SR); lp=a*lp+(1-a)*x[i]; y[i]=lp
+    hp=y-np.convolve(y,np.ones(40)/40,'same')
+    return hp*np.sin(np.linspace(0,np.pi,n))**2*3
+def pop(f=900,d=0.08):
+    n=int(SR*d); t=np.arange(n)/SR
+    return np.sin(2*np.pi*f*t*(1-t*3))*env(n,0.001,0.03)
+def tick(): return pop(1800,0.04)
+def chime():
+    n=int(SR*1.6); t=np.arange(n)/SR; s=np.zeros(n)
+    for k,f in enumerate([659.25,830.6,987.8,1318.5]):
+        d=int(k*0.07*SR); s[d:]+=np.sin(2*np.pi*f*t[:n-d])*env(n-d,0.003,0.5)*0.5
+    return s
+def buzz(d=0.35):
+    n=int(SR*d); t=np.arange(n)/SR
+    return np.sign(np.sin(2*np.pi*110*t))*0.25*env(n,0.003,0.15)
+def riser(d=1.0):
+    n=int(SR*d); t=np.arange(n)/SR; f=300+900*(t/d)**2
+    return np.sin(2*np.pi*np.cumsum(f)/SR)*(t/d)*0.35
+WH=whoosh(); BO=boom(); CH=chime(); BZ=buzz()
+
+def ev(v):
+    E=[]  # (звук, время, громкость)
+    W=lambda ts,g=0.5:[E.append((WH,x-0.2,g)) for x in ts]
+    P=lambda ts,f=800,g=0.35,step=0:[E.append((pop(f+i*step),x,g)) for i,x in enumerate(ts)]
+    K=lambda ts,g=0.4:[E.append((tick(),x,g)) for x in ts]
+    if v=='v1':
+        dur,pulse=36.2,(3.5,32.9)
+        E.append((BO,0.0,0.9)); W([3.55,10.62,18.15,29.0,32.95])
+        P([1.0,1.25,1.5],600,0.4,150)
+        P([6.24+i*0.32 for i in range(5)],700,0.35,100)
+        E.append((riser(0.6),8.7,0.4)); E.append((pop(500,0.12),9.28,0.7))
+        P([13.58,14.5,15.9],600,0.4,200); E.append((BZ,16.0,0.4))
+        P([16.2,16.45,16.7],900,0.3,100); E.append((pop(500,0.12),17.17,0.6))
+        P([20.3+i*0.17 for i in range(12)],700,0.2,60)
+        E.append((boom(0.5),24.63,0.6)); E.append((boom(0.5),27.78,0.6))
+        P([29.15,29.3,29.45],900,0.3,100); E.append((pop(400,0.12),30.4,0.8))
+        E.append((riser(0.8),30.55,0.6)); K([30.55+k*0.04 for k in range(18)],0.12)
+        E.append((CH,31.33,0.45)); E.append((pop(1200,0.1),33.65,0.4))
+    if v=='v2':
+        dur,pulse=45.5,(4.6,41.5)
+        E.append((BO,0.0,0.9)); W([4.7,12.3,20.25,27.85,33.5,41.65])
+        K([3.52+i*0.15 for i in range(4)],0.35)
+        P([4.78,12.41,20.33,27.91],500,0.6)
+        P([9.14,9.34,9.98,10.18],700,0.35,120); E.append((BZ,11.53,0.4))
+        P([16.75+i*0.15 for i in range(5)],800,0.25,80); E.append((BZ,19.35,0.35))
+        P([22.69,26.49,26.69],600,0.4,200)
+        P([29.35,30.39,31.07],900,0.35,100)
+        P([34.2+i*0.25 for i in range(6)],700,0.3,100)
+        E.append((riser(0.9),36.8,0.5)); E.append((pop(500,0.12),37.7,0.6))
+        K([39.26+i*0.12 for i in range(6)],0.4); E.append((CH,40.0,0.4))
+        E.append((pop(1200,0.1),41.78,0.4))
+    if v=='v3':
+        dur,pulse=27.9,(2.0,24.4)
+        E.append((BO,0.0,0.9)); E.append((riser(1.1),0.32,0.6)); K([0.32+k*0.06 for k in range(20)],0.12)
+        E.append((CH,1.3,0.4)); E.append((boom(0.6),1.88,0.7)); E.append((pop(1400,0.1),4.6,0.5))
+        W([6.1,13.3,19.85,24.5])
+        P([6.2,8.48,10.95],700,0.45,150); E.append((CH,12.3,0.4))
+        K([13.42+k*0.1 for k in range(16)],0.25)
+        P([14.3+i*0.16 for i in range(6)],700,0.3,100)
+        E.append((pop(500,0.12),16.42,0.5)); K([18.5+i*0.1 for i in range(3)],0.4)
+        E.append((boom(0.6),19.85,0.6)); E.append((pop(800,0.1),20.32,0.4))
+        K([21.6,22.0,22.3],0.5); E.append((riser(0.6),22.9,0.5))
+        E.append((pop(1200,0.1),25.09,0.4))
+    return dur,pulse,E
+
+v=sys.argv[1]; dur,(p0,p1),E=ev(v)
+out=np.zeros(int(SR*dur)); t=np.arange(len(out))/SR
+pad=sum(np.sin(2*np.pi*f*t+i) for i,f in enumerate([55,82.4,110,164.8]))*0.018
+pad*=0.6+0.4*np.sin(2*np.pi*t/8); out+=pad
+for k in np.arange(p0,p1,60/100):
+    i=int(k*SR); s=boom(0.25)*0.22; n=min(len(s),len(out)-i); out[i:i+n]+=s[:n]
+for s,tt,g in E:
+    i=max(0,int(tt*SR)); n=min(len(s),len(out)-i); out[i:i+n]+=s[:n]*g
+fade=int(SR*1.0); out[-fade:]*=np.linspace(1,0,fade)
+out=np.tanh(out*1.2)*0.8
+sf.write(f'work/{v}_sfx.wav',out.astype(np.float32),SR); print(v,'sfx ok',dur)
