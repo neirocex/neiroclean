@@ -2,12 +2,12 @@
 - /start neiroclean -> проверка подписки -> ссылка-заявка в закрытый канал
 - /start act_<код>  -> активация программы на компьютере (1 ПК бесплатно, 3 в Pro)
 - веб-сервис для программы: /nc/start, /nc/poll, /nc/refresh, /nc/pubkey"""
-import base64, html, json, logging, os, secrets, sqlite3, time
+import asyncio, base64, html, json, logging, os, secrets, sqlite3, time
 
 from aiohttp import web
 from aiogram import F
 from aiogram.filters import Command, CommandStart
-from aiogram.types import (CallbackQuery, ChatJoinRequest, InlineKeyboardMarkup,
+from aiogram.types import (BotCommand, BotCommandScopeChat, CallbackQuery, ChatJoinRequest, InlineKeyboardMarkup,
                            InlineKeyboardButton as B, Message)
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS act(code TEXT PRIMARY KEY, device TEXT, name TEXT, ve
 CREATE TABLE IF NOT EXISTS dev(uid INTEGER, device TEXT, name TEXT, added INTEGER, last INTEGER, PRIMARY KEY(uid, device));
 CREATE TABLE IF NOT EXISTS moves(uid INTEGER, ts INTEGER);
 CREATE TABLE IF NOT EXISTS pro(uid INTEGER PRIMARY KEY, since INTEGER);
+CREATE TABLE IF NOT EXISTS names(uid INTEGER PRIMARY KEY, name TEXT, sub INTEGER, checked INTEGER);
 """)
 db.commit()
 
@@ -232,6 +233,8 @@ def setup(dp, bot, admins):
 
     async def activate(chat_id: int, user, code: str):
         uid = user.id
+        x("INSERT OR REPLACE INTO names(uid, name, sub, checked) VALUES(?,?,(SELECT sub FROM names WHERE uid=?),(SELECT checked FROM names WHERE uid=?))",
+          uid, display_name(user), uid, uid)
         a = q1("SELECT * FROM act WHERE code=?", code)
         if not a or time.time() - a["created"] > CODE_TTL:
             await bot.send_message(chat_id, "⌛ Код устарел. Нажми «Войти через Telegram» в программе ещё раз.")
@@ -323,6 +326,74 @@ def setup(dp, bot, admins):
                        f"Pro — {p}\n"
                        f"Последняя версия — {cfg().get('latest', '—')}")
 
+    def find_user(arg: str):
+        arg = arg.strip()
+        if arg.lstrip("-").isdigit():
+            return int(arg)
+        r = q1("SELECT uid FROM names WHERE lower(name)=lower(?)", arg if arg.startswith("@") else "@" + arg)
+        return r["uid"] if r else None
+
+    async def on_user(m: Message):
+        parts = m.text.split(maxsplit=1)
+        uid = find_user(parts[1]) if len(parts) > 1 else None
+        if uid is None:
+            await m.answer("Использование: /nc_user <ID или @username>\n(username знаю только у тех, кто активировал программу)")
+            return
+        sub = await is_sub(uid)
+        n = q1("SELECT * FROM names WHERE uid=?", uid)
+        st = q1("SELECT * FROM nc WHERE user_id=?", uid)
+        devs = q("SELECT * FROM dev WHERE uid=? ORDER BY last DESC", uid)
+        fmt = lambda t: time.strftime("%d.%m.%Y %H:%M", time.localtime(t)) if t else "—"
+        lines = [f"👤 <b>{n['name'] if n else uid}</b> (ID <code>{uid}</code>)",
+                 f"Подписка на {MAIN}: {'✅ есть' if sub else '❌ нет'}",
+                 f"Версия: {'⭐ Pro' if tier_of(uid) == 'pro' else 'бесплатная'}",
+                 f"Нажал /start: {fmt(st['started'] if st else None)} · вошёл в канал: {fmt(st['approved'] if st else None)}",
+                 f"Компьютеры ({len(devs)}):"]
+        lines += [f"  • {d['name']} — привязан {fmt(d['added'])}, был в сети {fmt(d['last'])}" for d in devs] or ["  —"]
+        lines.append(f"Переносов осталось: {moves_left(uid)}")
+        kb = InlineKeyboardMarkup(inline_keyboard=[[B(text="🗑 Отвязать все ПК", callback_data=f"nc:unbind:{uid}")]]) if devs else None
+        await m.answer("\n".join(lines), reply_markup=kb)
+
+    async def on_unbind(c: CallbackQuery):
+        uid = int(c.data.split(":")[2])
+        x("DELETE FROM dev WHERE uid=?", uid)
+        await c.answer("Отвязано — программа попросит войти заново", show_alert=True)
+
+    async def on_check_all(m: Message):
+        users = [r["uid"] for r in q("SELECT DISTINCT uid FROM dev")]
+        if not users:
+            await m.answer("Пока никто не активировал программу.")
+            return
+        msg = await m.answer(f"🔎 Проверяю подписку у {len(users)} пользователей…")
+        gone = []
+        now = int(time.time())
+        for i, uid in enumerate(users):
+            ok = await is_sub(uid)
+            x("INSERT OR IGNORE INTO names(uid) VALUES(?)", uid)
+            x("UPDATE names SET sub=?, checked=? WHERE uid=?", int(ok), now, uid)
+            if not ok:
+                gone.append(uid)
+            if i % 20 == 19:
+                await asyncio.sleep(1)       # не упираемся в лимиты Telegram
+        names = {r["uid"]: r["name"] for r in q("SELECT uid, name FROM names")}
+        text = (f"🧹 Проверено: {len(users)}\n✅ подписаны: {len(users) - len(gone)}\n❌ отписались: {len(gone)}")
+        if gone:
+            text += "\n\nОтписались (чистка у них отключится при следующей проверке):\n" + \
+                    "\n".join(f"• {names.get(u) or u} (<code>{u}</code>)" for u in gone[:30])
+            if len(gone) > 30:
+                text += f"\n…и ещё {len(gone) - 30}"
+        await msg.edit_text(text)
+
+    async def on_help(m: Message):
+        await m.answer("🧹 <b>Команды NeiroClean</b>\n"
+                       "/nc_stats — общая статистика\n"
+                       "/nc_check — проверить подписку у всех, кто активировал программу\n"
+                       "/nc_user ID или @ник — всё о пользователе (подписка, ПК, даты)\n"
+                       "/nc_pro ID — выдать Pro, /nc_pro -ID — снять\n"
+                       "/nc_version 0.2.12 — сообщить о новой версии\n"
+                       "/devices — мои компьютеры (видят все)\n"
+                       "/nc_here — написать в закрытом канале, чтобы подключить его")
+
     async def on_version(m: Message):
         parts = m.text.split()
         if len(parts) < 2:
@@ -401,6 +472,22 @@ def setup(dp, bot, admins):
         runner = web.AppRunner(app, access_log=None)
         await runner.setup()
         await web.TCPSite(runner, "0.0.0.0", PORT).start()
+        # Меню команд: всем — /devices, админам — плюс команды NeiroClean (старые команды бота сохраняем)
+        try:
+            ours_user = [BotCommand(command="devices", description="Мои компьютеры с NeiroClean")]
+            ours_admin = [BotCommand(command="nc_help", description="NeiroClean: все команды"),
+                          BotCommand(command="nc_stats", description="NeiroClean: статистика"),
+                          BotCommand(command="nc_check", description="NeiroClean: проверить подписки"),
+                          BotCommand(command="nc_user", description="NeiroClean: пользователь по ID/@нику")]
+            base = await bot.get_my_commands()
+            names = {c.command for c in base}
+            merged = list(base) + [c for c in ours_user if c.command not in names]
+            await bot.set_my_commands(merged)
+            for a in admins:
+                await bot.set_my_commands(merged + [c for c in ours_admin if c.command not in names],
+                                          scope=BotCommandScopeChat(chat_id=a))
+        except Exception:
+            log.exception("set_my_commands")
         log.warning("neiroclean_gate: веб-сервис на порту %s", PORT)
 
     # ================= Регистрация =================
@@ -416,6 +503,10 @@ def setup(dp, bot, admins):
     first(dp.message, on_stats, Command("nc_stats"), is_admin)
     first(dp.message, on_version, Command("nc_version"), is_admin)
     first(dp.message, on_pro, Command("nc_pro"), is_admin)
+    first(dp.message, on_user, Command("nc_user"), is_admin)
+    first(dp.message, on_check_all, Command("nc_check"), is_admin)
+    first(dp.message, on_help, Command("nc_help"), is_admin)
+    first(dp.callback_query, on_unbind, F.data.startswith("nc:unbind:"), is_admin)
     first(dp.callback_query, on_check, F.data == "nc:check")
     first(dp.callback_query, on_act_check, F.data.startswith("nc:a:"))
     first(dp.callback_query, on_move, F.data.startswith("nc:mv:"))
