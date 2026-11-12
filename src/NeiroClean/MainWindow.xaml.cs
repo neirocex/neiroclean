@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using NeiroClean.Core;
 using NeiroClean.Ui;
+using License = NeiroClean.Core.License;
 
 namespace NeiroClean;
 
