@@ -3,3 +3,10 @@ obj/
 out/
 *.user
 .vs/
+
+# видео-конвейер: модель и промежуточные файлы
+marketing/video/asr/
+marketing/video/frames/
+marketing/video/scene_built.html
+marketing/video/test_*.jpg
+marketing/video/*.wav
