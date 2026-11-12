@@ -1,0 +1,289 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:JB;src:url('JetBrainsMono-Regular.ttf');font-weight:400}
+@font-face{font-family:JB;src:url('JetBrainsMono-Bold.ttf');font-weight:700}
+@font-face{font-family:JB;src:url('JetBrainsMono-ExtraBold.ttf');font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#07080A;font-family:JB;color:#E8ECEF}
+.abs{position:absolute}
+#grid{inset:0;background-image:linear-gradient(#0f1318 2px,transparent 2px),linear-gradient(90deg,#0f1318 2px,transparent 2px);background-size:60px 60px}
+#glow{left:-200px;top:300px;width:1480px;height:1300px;background:radial-gradient(ellipse at 50% 50%,rgba(198,255,61,.10),transparent 60%)}
+#redglow{left:-200px;top:200px;width:1480px;height:1300px;background:radial-gradient(ellipse at 50% 40%,rgba(255,61,110,.16),transparent 60%)}
+
+/* верхняя плашка */
+#chip{left:60px;top:120px;height:84px;padding:0 30px;display:flex;align-items:center;gap:22px;border:3px solid #FF3D6E;border-radius:42px;background:rgba(7,8,10,.85);font-size:32px;font-weight:700}
+#chip b{color:#FF3D6E}
+
+/* карточка-заголовок */
+#title{left:60px;right:60px;top:250px;padding:34px 40px;border:4px solid #FFB547;border-radius:22px;background:#0B0C0F}
+#title .h{font-size:70px;font-weight:800;line-height:1.05}
+#title .s{font-size:40px;font-weight:700;color:#FFB547;margin-top:12px}
+
+/* окно «Этот компьютер» */
+#exp{left:40px;right:40px;top:560px;height:760px;background:#ECEDEF;border-radius:10px;color:#1b1d21;padding:50px 54px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#exp .t{font-size:40px;font-weight:700;color:#333}
+#exp .sec{font-size:36px;color:#777;margin-top:44px;font-weight:700}
+.drv{display:flex;gap:40px;margin-top:46px;align-items:center}
+.ico{width:150px;height:110px;border:5px solid #9b9ea4;border-radius:14px;background:#d9dbde;position:relative;flex:none}
+.ico:after{content:"";position:absolute;left:22px;right:22px;bottom:18px;height:12px;background:#555;border-radius:6px}
+.dn{font-size:46px;font-weight:700}
+.bar{height:46px;background:#cfd2d6;margin-top:16px;position:relative;width:640px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#E5322D}
+.cap{font-size:34px;margin-top:14px;color:#E5322D;font-weight:700}
+
+/* окно NeiroClean */
+#app{left:40px;right:40px;top:560px;height:800px;background:#0D0F12;border:3px solid #1C2128;border-radius:10px;overflow:hidden}
+#app .tb{height:80px;border-bottom:3px solid #1C2128;display:flex;align-items:center;padding:0 30px;font-size:32px;font-weight:800;gap:12px}
+#app .tb i{font-style:normal;color:#C6FF3D}
+#app .tb span{margin-left:auto;font-size:24px;font-weight:400;color:#6B7480}
+#map{left:24px;top:104px;right:24px;bottom:24px}
+.blk{position:absolute;border:3px solid;overflow:hidden}
+.blk .lb{position:absolute;left:14px;top:12px;font-size:30px;font-weight:700;line-height:1.25;background:rgba(7,8,10,.85);padding:8px 14px;border-left:5px solid currentColor;color:#fff}
+.blk .lb em{display:block;font-style:normal;font-weight:400;font-size:26px;color:currentColor}
+#scanbar{left:24px;right:24px;top:104px;height:8px;background:#1C2128}
+#scanbar i{position:absolute;left:0;top:0;bottom:0;background:#C6FF3D;box-shadow:0 0 20px #C6FF3D}
+#scantext{left:24px;right:24px;top:130px;font-size:28px;color:#6B7480}
+#callout{padding:22px 28px;background:#07080A;border:3px solid #C6FF3D;font-size:34px;font-weight:700;box-shadow:0 0 50px rgba(198,255,61,.35)}
+#callout em{display:block;font-style:normal;font-weight:400;font-size:28px;color:#9AA3AD;margin-top:6px}
+
+/* светофор */
+#light{left:40px;right:40px;top:600px}
+.lrow{display:flex;align-items:center;gap:30px;padding:40px 40px;border:3px solid;background:#0D0F12;margin-bottom:36px;border-radius:8px}
+.lrow .dot{width:44px;height:44px;border-radius:50%;flex:none}
+.lrow .nm{font-size:44px;font-weight:700}
+.lrow .tg{font-size:30px;margin-top:8px;font-weight:700}
+
+/* чистка */
+#clean{left:40px;right:40px;top:560px;height:860px;background:#0D0F12;border:3px solid #1C2128;border-radius:10px;padding:40px}
+#clean .lab{font-size:26px;color:#6B7480}
+#clean .sum{font-size:58px;font-weight:800;color:#C6FF3D;margin-top:10px}
+.crow{display:flex;align-items:center;gap:26px;padding:28px 0;border-bottom:2px solid #1C2128;font-size:36px}
+.cb{width:44px;height:44px;border:3px solid #2A313A;border-radius:4px;flex:none;position:relative}
+.cb i{position:absolute;inset:7px;background:#C6FF3D;border-radius:2px}
+.crow b{margin-left:auto;font-weight:800}
+#btn{margin-top:46px;height:120px;display:flex;align-items:center;justify-content:center;background:#C6FF3D;color:#07080A;font-size:46px;font-weight:800;border-radius:6px;box-shadow:0 0 50px rgba(198,255,61,.45)}
+#prog{margin-top:30px;height:14px;background:#1C2128;position:relative}
+#prog i{position:absolute;left:0;top:0;bottom:0;background:#C6FF3D;box-shadow:0 0 20px #C6FF3D}
+
+/* итог */
+#big{left:0;right:0;top:330px;text-align:center}
+#big .n{font-size:300px;font-weight:800;color:#C6FF3D;line-height:1;letter-spacing:-12px;text-shadow:0 0 80px rgba(198,255,61,.55)}
+#big .n span{font-size:120px;letter-spacing:0;margin-left:16px}
+#big .ok{font-size:46px;font-weight:700;margin-top:24px}
+#big .ok b{color:#C6FF3D}
+
+/* финал */
+#outro{left:0;right:0;top:560px;text-align:center}
+#outro .logo{font-size:120px;font-weight:800;letter-spacing:-2px}
+#outro .logo i{font-style:normal;color:#C6FF3D;text-shadow:0 0 50px rgba(198,255,61,.6)}
+#outro .free{display:inline-block;margin-top:40px;font-size:48px;font-weight:800;padding:22px 44px;background:#C6FF3D;color:#07080A;box-shadow:0 0 50px rgba(198,255,61,.45)}
+#outro .link{font-size:44px;margin-top:50px;color:#E8ECEF}
+#outro .link b{color:#C6FF3D}
+
+/* субтитры */
+#subs{left:60px;right:60px;top:1450px;text-align:center;font-size:76px;font-weight:800;line-height:1.15;
+  text-shadow:0 6px 0 #000,0 0 30px rgba(0,0,0,.9);-webkit-text-stroke:3px #000;paint-order:stroke fill}
+#subs .w{display:inline-block;margin:0 12px}
+#subs .on{color:#C6FF3D}
+</style></head><body>
+<div id="grid" class="abs"></div>
+<div id="glow" class="abs"></div>
+<div id="redglow" class="abs"></div>
+
+<div id="chip" class="abs"><span>ДИСК C · СВОБОДНО</span><b id="chipv">0,8 ГБ</b></div>
+<div id="title" class="abs"><div class="h" id="th">ДИСК C КРАСНЫЙ?</div><div class="s" id="ts">а ты ничего не качал</div></div>
+
+<div id="exp" class="abs">
+  <div class="t">Этот компьютер</div>
+  <div class="sec">Устройства и диски</div>
+  <div class="drv"><div class="ico"></div><div><div class="dn">Локальный диск (C:)</div><div class="bar"><i id="cbar"></i></div><div class="cap" id="ccap">0,8 ГБ свободно из 476 ГБ</div></div></div>
+  <div class="drv"><div class="ico" style="opacity:.6"></div><div><div class="dn">Новый том (D:)</div><div class="bar"><i style="width:48%;background:#2A8CE0"></i></div><div class="cap" style="color:#666">488 ГБ свободно из 931 ГБ</div></div></div>
+</div>
+
+<div id="app" class="abs">
+  <div class="tb">NEIRO<i>//</i>CLEAN<span id="appst">карта диска C:</span></div>
+  <div id="scanbar" class="abs"><i id="scani"></i></div>
+  <div id="scantext" class="abs"></div>
+  <div id="map" class="abs"></div>
+</div>
+<div id="callout" class="abs"></div>
+
+<div id="light" class="abs">
+  <div class="lrow" id="lg" style="border-color:#C6FF3D"><div class="dot" style="background:#C6FF3D;box-shadow:0 0 30px #C6FF3D"></div><div><div class="nm">Кэш браузера</div><div class="tg" style="color:#C6FF3D">SAFE · можно удалить</div></div></div>
+  <div class="lrow" id="lr" style="border-color:#FF3D6E"><div class="dot" style="background:#FF3D6E;box-shadow:0 0 30px #FF3D6E"></div><div><div class="nm">Windows\System32</div><div class="tg" style="color:#FF3D6E">DANGER · не трогать</div></div></div>
+</div>
+
+<div id="clean" class="abs">
+  <div class="lab">// БЕЗОПАСНАЯ ЧИСТКА</div>
+  <div class="sum" id="csum">0 ГБ</div>
+  <div class="crow" id="r1"><div class="cb"><i></i></div>Кэш видеокарты<b>6,6 ГБ</b></div>
+  <div class="crow" id="r2"><div class="cb"><i></i></div>Обновления Windows<b>4,6 ГБ</b></div>
+  <div class="crow" id="r3"><div class="cb"><i></i></div>Временные файлы<b>1,2 ГБ</b></div>
+  <div id="btn">ОЧИСТИТЬ</div>
+  <div id="prog"><i id="progi"></i></div>
+</div>
+
+<div id="big" class="abs"><div class="n"><b id="bign" style="font-weight:800">0</b><span>ГБ</span></div><div class="ok">освобождено · <b>ничего не сломалось ✓</b></div></div>
+
+<div id="outro" class="abs">
+  <div class="logo">NEIRO<i>//</i>CLEAN</div>
+  <div class="free" id="ofree">БЕСПЛАТНО</div>
+  <div class="link" id="olink">ссылка — <b>в профиле</b></div>
+</div>
+
+<div id="subs" class="abs"></div>
+
+<script>
+const WORDS = __WORDS__;
+const $ = id => document.getElementById(id);
+const cl = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lin = (t,a,b)=>cl((t-a)/(b-a));
+const eo = x=>1-Math.pow(1-x,3);
+const eb = x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function show(el,t,a,b,{fade=.25,dy=60,scale=0}={}){ // появление в a, исчезновение в b
+  const i=eo(lin(t,a,a+fade)), o=1-lin(t,b-fade,b);
+  const v=Math.min(i,o);
+  el.style.opacity=v;
+  const s = scale? (0.92+0.08*eb(lin(t,a,a+fade*1.4))) : 1;
+  el.style.transform=`translateY(${(1-i)*dy}px) scale(${s})`;
+  el.style.visibility = v<=0.001?'hidden':'visible';
+  return v;
+}
+
+// ---------- карта диска ----------
+const W=984, H=650; // размер области карты
+const BL=[
+ // x,y,w,h, имя, размер, цвет, ключ
+ [0,0,560,420,'GTA V','114 ГБ','#3DFF9E','game'],
+ [570,0,414,250,'Windows','38 ГБ','#FF3D6E','win'],
+ [570,260,414,160,'Загрузки · .iso','10 ГБ','#FFB547','iso'],
+ [0,430,330,220,'Program Files','27 ГБ','#4A7A9C','pf'],
+ [340,430,300,220,'Telegram Desktop','930 МБ','#3DF5FF','tg'],
+ [650,430,334,220,'Пользователи','41 ГБ','#A26BFF','usr'],
+];
+const map=$('map');
+BL.forEach((b,i)=>{
+  const d=document.createElement('div');d.className='blk';d.id='b_'+b[7];
+  Object.assign(d.style,{left:b[0]+'px',top:b[1]+'px',width:b[2]+'px',height:b[3]+'px',borderColor:b[6],color:b[6],background:b[6]+'22'});
+  d.innerHTML=`<div class=lb>${b[4]}<em>${b[5]}</em></div>`;
+  map.appendChild(d);
+});
+const HL={game:[6.0,10.35,'Не запускалась 6 месяцев','GTA V · 114 ГБ'],iso:[10.35,13.2,'Скачаны «на всякий»','Образы Windows · 10 ГБ'],tg:[13.2,16.6,'Фото и видео из чатов','Кэш Telegram']};
+
+function frame(t){
+  // фон
+  $('redglow').style.opacity = 1-lin(t,3.0,3.6) + lin(t,99,100);
+  $('glow').style.opacity = lin(t,3.0,3.6);
+
+  // плашка сверху: красная → лаймовая на итоге
+  show($('chip'),t,0.0,99,{dy:-40});
+  const win = lin(t,29.3,30.3);
+  $('chip').style.borderColor = win>0? '#C6FF3D':'#FF3D6E';
+  const freeGB = 0.8 + 112*eo(win);
+  $('chipv').textContent = freeGB.toFixed(1).replace('.',',')+' ГБ';
+  $('chipv').style.color = win>0? '#C6FF3D':'#FF3D6E';
+  if(t>=32.4) $('chip').style.opacity = 1-lin(t,32.4,32.7);
+
+  // заголовок
+  const tv = show($('title'),t,0.05,6.0,{scale:1,dy:40});
+  if(t<3.3){ $('th').textContent='ДИСК C КРАСНЫЙ?'; $('ts').textContent='а ты ничего не качал'; $('title').style.borderColor='#FFB547'; $('ts').style.color='#FFB547';}
+  else { $('th').textContent='ЧТО СЪЕЛО МЕСТО?'; $('ts').textContent='смотри на карту'; $('title').style.borderColor='#C6FF3D'; $('ts').style.color='#C6FF3D';}
+  if(t>=3.3 && t<3.6){ $('title').style.transform=`scale(${1+0.05*Math.sin((t-3.3)/0.3*Math.PI)})`; }
+
+  // проводник: начало и итог
+  const e1 = show($('exp'),t,0.0,3.45,{dy:80});
+  const e2 = show($('exp'),t,28.7,32.45,{dy:80});
+  $('exp').style.opacity=Math.max(e1,e2); $('exp').style.visibility=Math.max(e1,e2)>0?'visible':'hidden';
+  if(t<1) $('exp').style.transform=`scale(${1+0.04*eo(lin(t,0,1.6))})`;
+  const fillRed=99.8, fillEnd=76.3;
+  const p = fillRed - (fillRed-fillEnd)*eo(lin(t,29.3,30.4));
+  $('cbar').style.width=p+'%';
+  $('cbar').style.background = t>=29.6? '#2A8CE0':'#E5322D';
+  $('ccap').textContent = (t>=29.3? (0.8+112*eo(lin(t,29.3,30.4))).toFixed(1).replace('.',','):'0,8')+' ГБ свободно из 476 ГБ';
+  $('ccap').style.color = t>=29.6? '#2A8CE0':'#E5322D';
+  // дрожание красной полосы в начале
+  if(t<3.3){ const sh = Math.sin(t*40)*2*(1-lin(t,0.4,1.2)); $('exp').style.marginLeft=sh+'px'; } else $('exp').style.marginLeft='0';
+  // в итоге проводник выше, под большим числом
+  $('exp').style.top = t>20? '900px':'560px';
+
+  // окно NeiroClean со сканом и картой
+  show($('app'),t,3.4,16.75,{dy:80});
+  const sc = lin(t,3.5,5.6);
+  $('scani').style.width=(sc*100)+'%';
+  $('scanbar').style.opacity = 1-lin(t,5.6,5.9);
+  $('scantext').style.opacity = 1-lin(t,5.6,5.9);
+  $('scantext').textContent = `сканирую… ${Math.floor(1284551*eo(sc)).toLocaleString('ru-RU')} файлов`;
+  BL.forEach((b,i)=>{
+    const el=$('b_'+b[7]); const a=3.7+i*0.28;
+    const v=eb(lin(t,a,a+0.35));
+    el.style.opacity=cl(v);
+    el.style.transform=`scale(${0.6+0.4*v})`;
+    let dim=1, glow=0;
+    for(const k in HL){ const [s,e]=HL[k]; if(t>=s&&t<e){ dim = (k===b[7])?1:0.25; if(k===b[7]) glow=1; } }
+    el.style.filter = `brightness(${dim})`;
+    el.style.boxShadow = glow? `0 0 60px ${b[6]}, inset 0 0 60px ${b[6]}55`:'none';
+    el.style.zIndex = glow? 5:1;
+  });
+  // выноска
+  let co=null;
+  for(const k in HL){ const [s,e,txt,ttl]=HL[k]; if(t>=s-0.05&&t<e){ co=[k,s,e,txt,ttl]; } }
+  const C=$('callout');
+  if(co){
+    const [k,s,e,txt,ttl]=co;
+    const b=BL.find(x=>x[7]===k);
+    C.innerHTML=`${ttl}<em>${txt}</em>`;
+    const cx = 40+24+b[0]+20, cy = 560+104+b[1]+b[3]-10;
+    C.style.left=Math.min(cx,560)+'px'; C.style.top=(k==='game'? 560+104+300 : (k==='iso'? 560+104+430 : 560+104+250))+'px';
+    show(C,t,s,e,{dy:30,scale:1,fade:.2});
+    const col=b[6]; C.style.borderColor=col; C.style.boxShadow=`0 0 50px ${col}66`;
+  } else { C.style.opacity=0; C.style.visibility='hidden'; }
+
+  // светофор
+  show($('light'),t,16.75,22.45,{dy:80});
+  const g=eb(lin(t,18.45,18.8)), r=eb(lin(t,19.9,20.25));
+  $('lg').style.opacity=cl(g); $('lg').style.transform=`translateX(${(1-g)*-200}px)`;
+  $('lr').style.opacity=cl(r); $('lr').style.transform=`translateX(${(1-r)*200}px)`;
+  if(t>21.3&&t<21.9){ $('lr').style.marginLeft=(Math.sin(t*90)*14)+'px'; } else $('lr').style.marginLeft='0';
+  $('lg').style.marginTop = '0';
+  $('light').style.top = '640px';
+
+  // чистка
+  show($('clean'),t,22.4,28.75,{dy:80});
+  const ticks=[[24.2,6.6,'r1'],[25.0,4.6,'r2'],[25.8,1.2,'r3']];
+  let sum=0;
+  ticks.forEach(([a,gb,id])=>{ const v=lin(t,a,a+0.15); $(id).querySelector('i').style.opacity=v; $(id).style.opacity=0.35+0.65*(t>=a-0.6?1:0); if(t>=a) sum+=gb; $(id).querySelector('.cb').style.borderColor=v>0?'#C6FF3D':'#2A313A'; });
+  $('csum').textContent = 'Освободится: '+sum.toFixed(1).replace('.',',')+' ГБ';
+  if(sum===0) $('csum').textContent='Считаю мусор…';
+  const press = lin(t,27.6,27.75)-lin(t,27.75,27.95);
+  $('btn').style.transform=`scale(${1-0.06*press})`;
+  $('progi').style.width=(eo(lin(t,27.8,28.6))*100)+'%';
+
+  // большое число
+  show($('big'),t,29.2,32.45,{dy:60,scale:1});
+  $('bign').textContent = Math.round(112*eo(lin(t,29.3,30.3)));
+
+  // финал
+  show($('outro'),t,32.45,99,{dy:60,scale:1});
+  const f=eb(lin(t,33.0,33.35)); $('ofree').style.transform=`scale(${0.6+0.4*f})`; $('ofree').style.opacity=cl(f);
+  const l=eo(lin(t,33.75,34.1)); $('olink').style.opacity=l;
+
+  // скрыть заголовок в последних сценах
+  if(t>=6.0) $('title').style.visibility='hidden';
+
+  // субтитры: группы по 3 слова
+  const groups=[]; let cur=[];
+  WORDS.forEach((w,i)=>{ cur.push(w); const end=/[.?,:»]$/.test(w.w); if(cur.length>=3||end){ groups.push(cur); cur=[]; } });
+  if(cur.length) groups.push(cur);
+  let gi=-1;
+  groups.forEach((g,i)=>{ if(t>=g[0].s-0.05) gi=i; });
+  const S=$('subs');
+  if(gi>=0){
+    const g=groups[gi]; const last=g[g.length-1];
+    const next=groups[gi+1];
+    const visible = t < (next? next[0].s-0.05 : last.e+0.6) && t < last.e+0.9;
+    S.innerHTML = visible? g.map(w=>`<span class="w ${t>=w.s-0.03?'on':''}" style="transform:scale(${t>=w.s-0.03 && t<w.s+0.12?1.08:1})">${w.w.replace(/[.,:«»?]/g,'')}</span>`).join(' '):'';
+  } else S.innerHTML='';
+}
+window.frame=frame;
+</script>
+</body></html>

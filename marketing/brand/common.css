@@ -1,0 +1,7 @@
+@font-face{font-family:JB;src:url('../fonts/fonts/ttf/JetBrainsMono-Regular.ttf');font-weight:400}
+@font-face{font-family:JB;src:url('../fonts/fonts/ttf/JetBrainsMono-Bold.ttf');font-weight:700}
+@font-face{font-family:JB;src:url('../fonts/fonts/ttf/JetBrainsMono-ExtraBold.ttf');font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#07080A;font-family:JB;color:#E8ECEF}
+.grid{background-image:linear-gradient(#10141a 1px,transparent 1px),linear-gradient(90deg,#10141a 1px,transparent 1px);background-size:32px 32px}
+.b{position:absolute;border:2px solid;}
