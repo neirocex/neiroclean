@@ -40,29 +40,51 @@ public sealed class Treemap : FrameworkElement
         {
             return a.Level switch
             {
-                Level.Safe => Frozen(0x7F, 0xB3, 0x2A),
-                Level.Careful => Frozen(0xB8, 0x83, 0x34),
-                Level.Danger => Frozen(0x8A, 0x3A, 0x3A),
-                _ => Frozen(0x34, 0x4B, 0x63),
+                Level.Safe => Frozen(0xC6, 0xFF, 0x3D),
+                Level.Careful => Frozen(0xFF, 0xB5, 0x47),
+                Level.Danger => Frozen(0xFF, 0x3D, 0x6E),
+                _ => Frozen(0x4A, 0x7A, 0x9C),
             };
         }
         if (!n.IsDir)
         {
             return FileKinds.Of(n.Name) switch
             {
-                FileKind.Video => Frozen(0x6A, 0x4C, 0x9C),
-                FileKind.Photo => Frozen(0x3E, 0x7C, 0x8C),
-                FileKind.Music => Frozen(0x8C, 0x4E, 0x7A),
-                FileKind.Archive => Frozen(0x7A, 0x6A, 0x3E),
-                FileKind.Installer => Frozen(0x4E, 0x6A, 0x8C),
-                FileKind.Game => Frozen(0x3E, 0x8C, 0x5E),
-                _ => Frozen(0x40, 0x46, 0x50),
+                FileKind.Video => Frozen(0xA2, 0x6B, 0xFF),
+                FileKind.Photo => Frozen(0x3D, 0xF5, 0xFF),
+                FileKind.Music => Frozen(0xFF, 0x5C, 0xD6),
+                FileKind.Archive => Frozen(0xE8, 0xD4, 0x4D),
+                FileKind.Installer => Frozen(0x4D, 0x8D, 0xFF),
+                FileKind.Game => Frozen(0x3D, 0xFF, 0x9E),
+                _ => Frozen(0x6B, 0x74, 0x80),
             };
         }
-        return Frozen(0x34, 0x4B, 0x63);
+        return Frozen(0x4A, 0x7A, 0x9C);
     }
 
     private static readonly Dictionary<int, Brush> Cache = new();
+    private static readonly Dictionary<long, Brush> TintCache = new();
+    private static readonly Dictionary<long, Pen> PenCache = new();
+
+    private static long Key(Color c, byte a) => ((long)a << 24) | ((long)c.R << 16) | ((long)c.G << 8) | c.B;
+
+    private static Brush Tint(Color c, byte alpha)
+    {
+        var k = Key(c, alpha);
+        if (TintCache.TryGetValue(k, out var b)) return b;
+        var s = new SolidColorBrush(Color.FromArgb(alpha, c.R, c.G, c.B));
+        s.Freeze();
+        return TintCache[k] = s;
+    }
+
+    private static Pen PenFor(Color c, byte alpha)
+    {
+        var k = Key(c, alpha);
+        if (PenCache.TryGetValue(k, out var p)) return p;
+        var pen = new Pen(Tint(c, alpha), 1);
+        pen.Freeze();
+        return PenCache[k] = pen;
+    }
 
     private static Brush Frozen(byte r, byte g, byte b)
     {
@@ -78,52 +100,49 @@ public sealed class Treemap : FrameworkElement
     {
         _cells.Clear();
         var area = new Rect(0, 0, ActualWidth, ActualHeight);
-        dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x15, 0x17, 0x1A)), null, area);
+        dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x0D, 0x0F, 0x12)), null, area);
         if (_root?.Children == null || _root.Size <= 0 || area.Width < 10 || area.Height < 10) return;
 
         Layout(_root, area, 0);
-
-        var border = new Pen(new SolidColorBrush(Color.FromRgb(0x0B, 0x0C, 0x0E)), 1);
-        border.Freeze();
         var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
 
+        // Неон: полупрозрачная заливка + тонкий светящийся контур
         foreach (var c in _cells)
         {
-            var brush = BrushFor(c.Node);
+            var col = ((SolidColorBrush)BrushFor(c.Node)).Color;
             var r = c.Rect;
-            if (c.Depth == 1)
-            {
-                dc.PushOpacity(0.55);
-                dc.DrawRectangle(brush, border, r);
-                dc.Pop();
-            }
-            else
-            {
-                dc.DrawRectangle(brush, border, r);
-            }
+            r.Inflate(-0.5, -0.5);
+            if (r.Width <= 0 || r.Height <= 0) continue;
+            var fill = Tint(col, c.Depth == 0 ? (byte)0x2E : (byte)0x40);
+            var pen = PenFor(col, c.Depth == 0 ? (byte)0xB0 : (byte)0x55);
+            dc.DrawRectangle(fill, pen, r);
         }
 
         // Подписи крупных блоков верхнего уровня
+        var mono = new Typeface(new FontFamily("Cascadia Mono, Consolas"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        var monoBold = new Typeface(new FontFamily("Cascadia Mono, Consolas"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         foreach (var c in _cells.Where(c => c.Depth == 0))
         {
             var r = c.Rect;
-            if (r.Width < 70 || r.Height < 34) continue;
+            if (r.Width < 80 || r.Height < 38) continue;
+            var col = ((SolidColorBrush)BrushFor(c.Node)).Color;
             var name = new FormattedText(c.Node.Name, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-                new Typeface("Segoe UI Semibold"), 12.5, Brushes.White, dpi)
-            { MaxTextWidth = Math.Max(1, r.Width - 12), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+                monoBold, 12, Brushes.White, dpi)
+            { MaxTextWidth = Math.Max(1, r.Width - 16), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
             var size = new FormattedText(Fmt.Bytes(c.Node.Size), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-                new Typeface("Segoe UI"), 11.5, new SolidColorBrush(Color.FromArgb(0xCC, 0xFF, 0xFF, 0xFF)), dpi)
-            { MaxTextWidth = Math.Max(1, r.Width - 12), MaxLineCount = 1 };
+                mono, 11, Tint(col, 0xFF), dpi)
+            { MaxTextWidth = Math.Max(1, r.Width - 16), MaxLineCount = 1 };
 
-            var bg = new Rect(r.X + 4, r.Y + 4, Math.Min(r.Width - 8, Math.Max(name.Width, size.Width) + 12), name.Height + size.Height + 8);
-            dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(0xB0, 0x0B, 0x0C, 0x0E)), null, bg, 4, 4);
-            dc.DrawText(name, new Point(r.X + 10, r.Y + 7));
-            dc.DrawText(size, new Point(r.X + 10, r.Y + 7 + name.Height));
+            var bg = new Rect(r.X + 5, r.Y + 5, Math.Min(r.Width - 10, Math.Max(name.Width, size.Width) + 14), name.Height + size.Height + 10);
+            dc.DrawRectangle(Tint(Color.FromRgb(0x07, 0x08, 0x0A), 0xD0), null, bg);
+            dc.DrawRectangle(Tint(col, 0xFF), null, new Rect(bg.X, bg.Y, 2, bg.Height));
+            dc.DrawText(name, new Point(bg.X + 9, bg.Y + 5));
+            dc.DrawText(size, new Point(bg.X + 9, bg.Y + 5 + name.Height));
         }
 
         if (_hover != null)
         {
-            var pen = new Pen(new SolidColorBrush(Color.FromRgb(0xB6, 0xFF, 0x3B)), 2);
+            var pen = new Pen(new SolidColorBrush(Color.FromRgb(0xC6, 0xFF, 0x3D)), 2);
             var r = _hover.Rect;
             r.Inflate(-1, -1);
             if (r.Width > 0 && r.Height > 0) dc.DrawRectangle(null, pen, r);

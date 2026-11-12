@@ -14,10 +14,10 @@ namespace NeiroClean;
 
 public partial class MainWindow : Window
 {
-    private static readonly Brush LimeB = Br(0xB6, 0xFF, 0x3B);
+    private static readonly Brush LimeB = Br(0xC6, 0xFF, 0x3D);
     private static readonly Brush AmberB = Br(0xFF, 0xB5, 0x47);
-    private static readonly Brush RedB = Br(0xFF, 0x5C, 0x5C);
-    private static readonly Brush GrayB = Br(0x5A, 0x60, 0x6A);
+    private static readonly Brush RedB = Br(0xFF, 0x3D, 0x6E);
+    private static readonly Brush GrayB = Br(0x4A, 0x7A, 0x9C);
 
     private ScanResult? _result;
     private Node? _current;
@@ -29,11 +29,29 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Map.NodeClicked += OnMapClick;
+        SourceInitialized += (_, _) => DarkTitleBar();
         Loaded += (_, _) =>
         {
             LoadDrives();
             Cleaner.Log("Запуск NeiroClean");
         };
+    }
+
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+    /// <summary>Тёмная рамка окна Windows 10/11.</summary>
+    private void DarkTitleBar()
+    {
+        try
+        {
+            var h = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            int on = 1;
+            if (DwmSetWindowAttribute(h, 20, ref on, sizeof(int)) != 0) DwmSetWindowAttribute(h, 19, ref on, sizeof(int));
+            int caption = 0x000A0807; // цвет заголовка (Windows 11), формат 0x00BBGGRR
+            DwmSetWindowAttribute(h, 35, ref caption, sizeof(int));
+        }
+        catch { }
     }
 
     private static Brush Br(byte r, byte g, byte b)
@@ -53,10 +71,10 @@ public partial class MainWindow : Window
 
     private static string LevelText(Level? l) => l switch
     {
-        Level.Safe => "  Можно чистить",
-        Level.Careful => "  Осторожно — проверь сам",
-        Level.Danger => "  Не трогать",
-        _ => "  Неизвестная папка",
+        Level.Safe => "  SAFE · можно чистить",
+        Level.Careful => "  CAUTION · проверь сам",
+        Level.Danger => "  DANGER · не трогать",
+        _ => "  UNKNOWN · неизвестно",
     };
 
     // ================= Навигация =================
@@ -108,7 +126,7 @@ public partial class MainWindow : Window
         try
         {
             var di = new DriveInfo(sys);
-            FreeText.Text = $"Системный диск {sys.TrimEnd('\\')}: свободно {Fmt.Bytes(di.AvailableFreeSpace)}";
+            FreeText.Text = $"SYS {sys.TrimEnd('\\')} · свободно {Fmt.Bytes(di.AvailableFreeSpace)}";
         }
         catch { }
     }
@@ -188,7 +206,7 @@ public partial class MainWindow : Window
             {
                 Node = c,
                 Name = c.Name,
-                Icon = c.IsDir ? "📁" : "📄",
+                Icon = c.IsDir ? "▸" : "·",
                 Hint = a?.Title ?? (c.IsDir ? $"{Fmt.Count(c.FileCount)} файлов" : FileKinds.Title(FileKinds.Of(c.Name))),
                 Dot = DotFor(a?.Level),
                 BarWidth = 100.0 * c.Size / max,
@@ -235,7 +253,7 @@ public partial class MainWindow : Window
         if (n == null)
         {
             AdviceDot.Fill = GrayB;
-            AdviceLevel.Text = "  Подсказка";
+            AdviceLevel.Text = "  ожидание";
             AdviceTitle.Text = "Выбери папку или файл в списке";
             AdviceSize.Text = "";
             AdviceText.Text = "NeiroClean подскажет, что это и можно ли это удалять. Двойной клик по папке — зайти внутрь.";
@@ -255,13 +273,13 @@ public partial class MainWindow : Window
         OpenBtn.IsEnabled = true;
         if (IsInstalledProgram(n))
         {
-            DeleteBtn.Content = "Удалить правильно (Приложения)";
+            DeleteBtn.Content = "УДАЛИТЬ ПРАВИЛЬНО → ПРИЛОЖЕНИЯ";
             DeleteBtn.IsEnabled = true;
             AdviceText.Text = "Это установленная программа или игра. Удалять папкой нельзя — останутся «хвосты», и лаунчер будет думать, что игра всё ещё стоит.\n\nНажми кнопку ниже: откроются «Приложения» Windows — найди там программу и нажми «Удалить». Если игра из Steam, Epic или Rockstar Launcher — удаляй через лаунчер.";
         }
         else
         {
-            DeleteBtn.Content = "Удалить в корзину";
+            DeleteBtn.Content = "УДАЛИТЬ В КОРЗИНУ";
             DeleteBtn.IsEnabled = a?.Level != Level.Danger && n.Parent != null;
         }
     }
