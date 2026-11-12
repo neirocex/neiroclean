@@ -27,7 +27,10 @@ public static class License
     public const string BotUrl = "https://t.me/vrekki_bot?start=neiroclean";
 
     // Публичный ключ сервера (секретный остаётся только на сервере)
-    private const string PublicKeyPem = @"__PUBLIC_KEY__";
+    private const string PublicKeyPem = @"-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0cWgExjYyFG76QsSCB+tIfqrzy1b
+CDMYuOnSzasYI8qiHzUGsVa9EoPjAEIrnZk7dhX3a5+JDE3NLNl657IOwQ==
+-----END PUBLIC KEY-----";
 
     private static readonly string StorePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NeiroClean", "license.dat");

@@ -24,3 +24,11 @@
 
 ## Пользователь
 Виталий, Windows. Отвечать по-русски, просто. Telegram: t.me/neirocexx.
+
+## Активация (с 0.2)
+- Карта/большие файлы/типы — без входа. Чистка и удаление — после входа через @vrekki_bot (подписка на @neirocexx).
+- Сервер: модуль `/opt/quizbot/neiroclean_gate.py` (подключён строкой после `premium.patch` в bot.py), веб-сервис :8787 (`/nc/start`, `/nc/poll`, `/nc/refresh`, `/nc/pubkey`), база `neiroclean.db`, ключ подписи `neiroclean_key.pem` (ECDSA P-256, только на сервере).
+- Публичный ключ вшит в `Core/License.cs`. Токен: base64url(payload).base64url(DER-подпись), привязан к хэшу MachineGuid, живёт 3 дня, продлевается при запуске и каждые 6 ч.
+- Лимит: free 1 ПК, pro 3; перенос — до 3 раз за 30 дней.
+- Команды бота: /devices, /nc_stats, /nc_version X, /nc_pro ID, /nc_here (в закрытом канале).
+- Копия модуля сервера хранится в `server/neiroclean_gate.py`.
