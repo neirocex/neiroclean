@@ -109,6 +109,10 @@ public static class FolderKnowledge
         R(@"%USERPROFILE%\Downloads\Telegram Desktop", Level.Careful, "Файлы, скачанные из Telegram", "То, что ты сохранял из чатов. Проверь перед удалением.");
         R(@"%APPDATA%\discord\Cache", Level.Safe, "Кэш Discord", "Безопасно чистится в «Чистке».");
         R(@"%APPDATA%\discord\Code Cache", Level.Safe, "Кэш Discord", "Безопасно чистится в «Чистке».");
+        R(win + @"\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache", Level.Safe, "Кэш оптимизации доставки", "Куски обновлений Windows. Безопасно чистится в «Чистке» официальной командой Windows.");
+        R(sys + "$WINDOWS.~BT", Level.Careful, "Остатки обновления Windows", "Временные файлы большого обновления Windows. Удаляются через «Параметры → Система → Память → Временные файлы».");
+        R(sys + "$Windows.~WS", Level.Careful, "Остатки обновления Windows", "Удаляются через «Параметры → Система → Память → Временные файлы».");
+        R(sys + "DumpStack.log", Level.Safe, "Журнал аварийного дампа", "Маленький служебный файл, место не занимает.");
         R(@"%APPDATA%\discord\GPUCache", Level.Safe, "Кэш Discord", "Безопасно чистится в «Чистке».");
         R(@"%LOCALAPPDATA%\AMD\GLCache", Level.Safe, "Кэш шейдеров AMD (OpenGL)", "Пересоздастся сам.");
         R(@"%LOCALAPPDATA%\Microsoft\Windows\WER", Level.Safe, "Отчёты об ошибках", "Отчёты о сбоях программ. Можно удалить.");
