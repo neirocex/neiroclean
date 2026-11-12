@@ -427,7 +427,8 @@ public static class Cleaner
 
     // ---------- Корзина (Windows API) ----------
 
-    [StructLayout(LayoutKind.Sequential, Pack = 4)]
+    // В 64-битной Windows структура выровнена по 8 байт (24 байта). С Pack=4 Windows отвечала ошибкой и корзина казалась пустой.
+    [StructLayout(LayoutKind.Sequential)]
     private struct ShQueryRbInfo
     {
         public int cbSize;
@@ -445,8 +446,23 @@ public static class Cleaner
 
     public static long RecycleBinSize()
     {
-        var info = new ShQueryRbInfo { cbSize = Marshal.SizeOf<ShQueryRbInfo>() };
-        return SHQueryRecycleBin(null, ref info) == 0 ? info.i64Size : 0;
+        try
+        {
+            var info = new ShQueryRbInfo { cbSize = Marshal.SizeOf<ShQueryRbInfo>() };
+            if (SHQueryRecycleBin(null, ref info) == 0 && info.i64Size > 0) return info.i64Size;
+        }
+        catch { }
+        // Запасной способ: считаем папки $Recycle.Bin на всех дисках
+        long sum = 0;
+        foreach (var d in DriveInfo.GetDrives())
+        {
+            try
+            {
+                if (d.IsReady && d.DriveType == DriveType.Fixed) sum += DirSize(Path.Combine(d.RootDirectory.FullName, "$Recycle.Bin"));
+            }
+            catch { }
+        }
+        return sum;
     }
 
     // ---------- Удаление выбранного пользователем — в корзину ----------
