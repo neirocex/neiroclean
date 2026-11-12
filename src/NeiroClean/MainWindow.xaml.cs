@@ -96,7 +96,7 @@ public partial class MainWindow : Window
                     Root = d.RootDirectory.FullName,
                     Title = $"{d.Name.TrimEnd('\\')}  {label}",
                     FreeText = $"свободно {Fmt.Bytes(d.AvailableFreeSpace)} из {Fmt.Bytes(d.TotalSize)}",
-                    BarWidth = 190 * frac,
+                    BarWidth = 210 * frac,
                     BarBrush = frac > 0.9 ? RedB : frac > 0.75 ? AmberB : LimeB,
                 });
             }
@@ -253,7 +253,17 @@ public partial class MainWindow : Window
             ? "NeiroClean не знает эту папку. Чаще всего она принадлежит какой-то программе. Если не уверен — не удаляй, а посмотри, что внутри."
             : UnknownFileText(n));
         OpenBtn.IsEnabled = true;
-        DeleteBtn.IsEnabled = a?.Level != Level.Danger && n.Parent != null;
+        if (IsInstalledProgram(n))
+        {
+            DeleteBtn.Content = "Удалить правильно (Приложения)";
+            DeleteBtn.IsEnabled = true;
+            AdviceText.Text = "Это установленная программа или игра. Удалять папкой нельзя — останутся «хвосты», и лаунчер будет думать, что игра всё ещё стоит.\n\nНажми кнопку ниже: откроются «Приложения» Windows — найди там программу и нажми «Удалить». Если игра из Steam, Epic или Rockstar Launcher — удаляй через лаунчер.";
+        }
+        else
+        {
+            DeleteBtn.Content = "Удалить в корзину";
+            DeleteBtn.IsEnabled = a?.Level != Level.Danger && n.Parent != null;
+        }
     }
 
     private static string UnknownFileText(Node n) => FileKinds.Of(n.Name) switch
@@ -276,9 +286,38 @@ public partial class MainWindow : Window
         try { Process.Start("explorer.exe", $"/select,\"{path}\""); } catch { }
     }
 
+    /// <summary>Папка программы внутри Program Files (но не сама Program Files и не служебные папки Windows).</summary>
+    private static bool IsInstalledProgram(Node n)
+    {
+        if (!n.IsDir || n.Parent == null) return false;
+        var path = n.FullPath.TrimEnd('\\');
+        foreach (var pf in new[]
+                 {
+                     Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                     Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                 })
+        {
+            if (string.IsNullOrEmpty(pf)) continue;
+            if (path.StartsWith(pf + "\\", StringComparison.OrdinalIgnoreCase))
+            {
+                var rest = path.Substring(pf.Length + 1);
+                var first = rest.Split('\\')[0];
+                string[] system = { "Windows Defender", "Windows NT", "WindowsApps", "Common Files", "Microsoft.NET", "Internet Explorer", "Windows Mail", "Windows Media Player", "Windows Photo Viewer", "Windows Sidebar", "WindowsPowerShell", "ModifiableWindowsApps", "Reference Assemblies", "MSBuild", "dotnet" };
+                return !system.Contains(first, StringComparer.OrdinalIgnoreCase);
+            }
+        }
+        return false;
+    }
+
     private void OnDelete(object sender, RoutedEventArgs e)
     {
-        if ((Items.SelectedItem as RowItem)?.Node is { } n && DeleteToBin(n)) ShowNode(_current!);
+        if ((Items.SelectedItem as RowItem)?.Node is not { } n) return;
+        if (IsInstalledProgram(n))
+        {
+            Shell("ms-settings:appsfeatures");
+            return;
+        }
+        if (DeleteToBin(n)) ShowNode(_current!);
     }
 
     /// <summary>Удаление только в корзину, с понятным подтверждением.</summary>

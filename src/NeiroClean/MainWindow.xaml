@@ -63,11 +63,9 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Button Style="{StaticResource Btn}" Margin="0,0,10,10" Padding="14,10" Click="OnDriveClick" Tag="{Binding}" HorizontalContentAlignment="Stretch">
-                            <StackPanel Width="190">
-                                <DockPanel>
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding FreeText}" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Bottom"/>
-                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14"/>
-                                </DockPanel>
+                            <StackPanel Width="210">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding FreeText}" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,2,0,0"/>
                                 <Grid Height="6" Margin="0,8,0,0">
                                     <Border Background="#2A2E34" CornerRadius="3"/>
                                     <Border Background="{Binding BarBrush}" CornerRadius="3" HorizontalAlignment="Left" Width="{Binding BarWidth}"/>
