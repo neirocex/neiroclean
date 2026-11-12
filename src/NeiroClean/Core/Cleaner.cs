@@ -133,7 +133,21 @@ public static class Cleaner
                 Description = "Скачанные установщики уже установленных обновлений. Часто занимают несколько гигабайт.",
                 Level = Level.Safe,
                 Measure = () => DirSize(Path.Combine(Win, @"SoftwareDistribution\Download")),
-                Clean = log => CleanDir(Path.Combine(Win, @"SoftwareDistribution\Download"), log),
+                Clean = log =>
+                {
+                    // Останавливаем службы обновлений, чтобы не оборвать загрузку на середине, потом запускаем обратно
+                    RunProcess("net.exe", "stop wuauserv /y", log, timeoutMinutes: 2);
+                    RunProcess("net.exe", "stop bits /y", log, timeoutMinutes: 2);
+                    try
+                    {
+                        return CleanDir(Path.Combine(Win, @"SoftwareDistribution\Download"), log);
+                    }
+                    finally
+                    {
+                        RunProcess("net.exe", "start bits", log, timeoutMinutes: 2);
+                        RunProcess("net.exe", "start wuauserv", log, timeoutMinutes: 2);
+                    }
+                },
             },
             new()
             {
@@ -196,6 +210,7 @@ public static class Cleaner
                 Id = "recycle", Title = "Корзина",
                 Description = "Файлы, которые ты уже удалил. После очистки их не вернуть — загляни в корзину, если сомневаешься.",
                 Level = Level.Safe,
+                Default = false,
                 Measure = RecycleBinSize,
                 Clean = log =>
                 {

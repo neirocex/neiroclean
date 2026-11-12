@@ -532,6 +532,15 @@ public partial class MainWindow : Window
             sel.Remove(hiber);
         }
 
+        var bin = sel.FirstOrDefault(c => c.Category.Id == "recycle");
+        if (bin != null && MessageBox.Show(this,
+                $"Очистить корзину ({bin.SizeText})?\n\nФайлы из корзины удалятся навсегда — вернуть их будет нельзя. Если не уверен, сначала загляни в корзину.",
+                "NeiroClean", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        {
+            sel.Remove(bin);
+        }
+        if (sel.Count == 0) return;
+
         Busy.Visibility = Visibility.Visible;
         BusyTitle.Text = "Чищу…";
         var lines = new List<string>();
