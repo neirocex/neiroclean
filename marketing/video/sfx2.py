@@ -117,6 +117,15 @@ def ev(v):
         E.append((pop(1200,0.08),17.2,0.35)); E.append((pop(500,0.14),17.36,0.5)); E.append((boom(0.6),18.68,0.7))
         E.append((pop(900,0.1),21.96,0.45)); E.append((boom(0.6),22.96,0.6)); E.append((whoosh(0.3,False),23.56,0.5)); E.append((boom(0.5),24.16,0.6))
         E.append((pop(800,0.1),26.0,0.35)); E.append((CH,28.16,0.45))
+    if v=='s2':
+        dur,pulse=29.9,(2.0,27.5)
+        E.append((BO,0.0,0.9)); E.append((pop(1000,0.08),2.0,0.5)); E.append((CH,2.2,0.35)); E.append((boom(0.7),3.88,0.8))
+        W([5.3,9.3,15.3,17.4,23.0],0.45)
+        P([5.92,6.68,7.36,8.04],700,0.4,120)
+        K([10.6+k*0.28 for k in range(12)],0.35); P([10.6+k*0.28 for k in range(12)],1400,0.12)
+        E.append((boom(0.6),13.76,0.6)); E.append((BZ,14.68,0.35))
+        E.append((riser(0.9),15.45,0.4)); E.append((boom(0.6),16.84,0.7))
+        K([20.84,21.14,21.44],0.45); E.append((pop(900,0.12),23.2,0.45)); E.append((boom(0.5),25.44,0.6)); E.append((CH,27.6,0.45))
     return dur,pulse,E
 
 v=sys.argv[1]; dur,(p0,p1),E=ev(v)
