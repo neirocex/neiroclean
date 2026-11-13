@@ -1,0 +1,227 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:IN;src:url('InterDisplay-Bold.otf');font-weight:700}
+@font-face{font-family:IN;src:url('InterDisplay-ExtraBold.otf');font-weight:800}
+@font-face{font-family:IN;src:url('InterDisplay-Black.otf');font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#070a14;font-family:IN;color:#fff}
+.abs{position:absolute}
+:root{--lime:#C6FF3D;--red:#FF4B4B;--moon:#9fc4ff}
+#stage{left:0;top:300px;width:1080px;height:1140px;overflow:hidden;z-index:0}
+.loc{position:absolute;left:0;top:0;width:1080px;height:1140px;visibility:hidden}
+#vig{left:0;top:300px;width:1080px;height:1140px;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.65) 100%);pointer-events:none}
+#grain{left:0;top:300px;width:1080px;height:1140px;opacity:.09;mix-blend-mode:overlay;pointer-events:none}
+#flashw{left:0;top:300px;width:1080px;height:1140px;background:#fff;opacity:0}
+#fadeT{left:0;right:0;top:300px;height:120px;background:linear-gradient(#070a14,transparent)}
+#fadeB{left:0;right:0;top:1300px;height:140px;background:linear-gradient(transparent,#070a14)}
+#hud{left:270px;width:540px;top:140px;height:130px;border:5px solid var(--lime);border-radius:22px;background:rgba(8,10,20,.92);text-align:center;padding-top:14px;color:var(--lime)}
+#hud .l{font-size:26px;font-weight:800;color:#8d98b5;letter-spacing:2px}
+#hud .v{font-size:72px;font-weight:900;line-height:1;margin-top:4px;letter-spacing:-2px}
+.stamp{font-size:82px;font-weight:900;padding:8px 34px;border:8px solid;border-radius:14px;background:rgba(10,12,22,.9);white-space:nowrap}
+#fin{left:0;right:0;top:1120px;text-align:center}
+#fin .b{display:inline-block;font-size:64px;font-weight:900;color:#0b0e18;background:var(--lime);padding:22px 44px;border-radius:16px;box-shadow:0 0 60px rgba(198,255,61,.55)}
+#subs{left:50px;right:50px;top:1500px;text-align:center;font-size:74px;font-weight:900;line-height:1.12;text-transform:uppercase;letter-spacing:-1px;text-shadow:0 5px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.8)}
+#subs .w{display:inline-block;margin:0 10px;color:#4f5a75}
+#subs .w.on{color:#fff}
+#subs .w.k.on{color:#FFC531;text-shadow:0 0 30px rgba(255,197,49,.55),0 5px 0 rgba(0,0,0,.6)}
+#subs .w.r.on{color:var(--red);text-shadow:0 0 30px rgba(255,75,75,.55),0 5px 0 rgba(0,0,0,.6)}
+</style></head><body>
+<div id="stage" class="abs"></div>
+<svg id="grain" class="abs" viewBox="0 0 1080 1140"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1080" height="1140" filter="url(#nz)"/></svg>
+<div id="vig" class="abs"></div><div id="flashw" class="abs"></div>
+<div id="fadeT" class="abs"></div><div id="fadeB" class="abs"></div>
+<div id="hud" class="abs"><div class="l">НАГРУЗКА В ПРОСТОЕ</div><div class="v" id="hv">3%</div></div>
+<div id="stB" class="abs stamp" style="left:190px;top:1160px;border-color:var(--red);color:var(--red)">ЗА ТВОЙ СЧЁТ</div>
+<div id="stF" class="abs stamp" style="left:250px;top:1150px;border-color:#FFC531;color:#FFC531">БЕСПЛАТНО?</div>
+<div id="stH" class="abs stamp" style="left:250px;top:1150px;border-color:var(--red);color:var(--red)">ПРЯЧЕТСЯ</div>
+<div id="fin" class="abs"><div class="b">ПРОВЕРЬ В ПРОФИЛЕ</div></div>
+<div id="subs" class="abs"></div>
+<script>
+const WORDS = __WORDS__;
+/*__COMMON__*/
+const DEFS=`<defs>
+ <linearGradient id="nightwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1730"/><stop offset="1" stop-color="#0a0f22"/></linearGradient>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a1e"/><stop offset="1" stop-color="#1b2d5a"/></linearGradient>
+ <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fc4ff" stop-opacity=".38"/><stop offset="1" stop-color="#9fc4ff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="redglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff3d3d" stop-opacity=".75"/><stop offset=".5" stop-color="#ff3d3d" stop-opacity=".22"/><stop offset="1" stop-color="#ff3d3d" stop-opacity="0"/></radialGradient>
+ <radialGradient id="hotglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".4" stop-color="#ff6a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff3d3d" stop-opacity="0"/></radialGradient>
+ <radialGradient id="cyan" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5fe0ff" stop-opacity=".7"/><stop offset="1" stop-color="#5fe0ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b2030"/><stop offset=".5" stop-color="#2c3346"/><stop offset="1" stop-color="#151a27"/></linearGradient>
+ <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a22"/><stop offset="1" stop-color="#1e1612"/></linearGradient>
+ <filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter><filter id="blur14"><feGaussianBlur stdDeviation="14"/></filter><filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+ <pattern id="brick" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#1a1520"/><rect x="2" y="2" width="76" height="17" rx="2" fill="#2a1e26"/><rect x="-38" y="22" width="76" height="16" rx="2" fill="#261b22"/><rect x="42" y="22" width="76" height="16" rx="2" fill="#2c2028"/></pattern>
+ <pattern id="tile" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#151b2c"/><path d="M60 0H0V60" fill="none" stroke="#0c1120" stroke-width="3"/></pattern>
+ <pattern id="mesh" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.2" fill="#0a0d16"/></pattern>
+</defs>`;
+const fan=(x,y,r,id)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#0b0e16" stroke="#2c3346" stroke-width="5"/><circle r="${r-8}" fill="none" stroke="#ff3d3d" stroke-width="4" opacity=".8"/><g id="${id}">${[0,1,2,3,4,5,6].map(i=>`<path d="M0,0 C${r*.2},${-r*.3} ${r*.5},${-r*.6} ${r*.15},${-r*.85} Z" fill="#3a1f26" transform="rotate(${i*51.4})"/>`).join('')}</g><circle r="${r*.18}" fill="#1b2030"/></g>`;
+const pcTower=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
+ <ellipse cx="130" cy="560" rx="200" ry="26" fill="#000" opacity=".55" filter="url(#blur6)"/>
+ <circle cx="130" cy="300" r="380" fill="url(#redglow)" class="pcg"/>
+ <rect x="0" y="0" width="260" height="560" rx="16" fill="url(#metal)"/><rect x="0" y="0" width="260" height="560" rx="16" fill="none" stroke="#3d4560" stroke-width="3"/>
+ <rect x="22" y="40" width="216" height="470" rx="8" fill="#1a0a10" stroke="#ff3d3d" stroke-width="3" opacity=".95"/>
+ ${fan(130,150,72,'fa')}${fan(130,330,72,'fb')}
+ <rect x="40" y="430" width="180" height="40" rx="6" fill="#ff6a2a" opacity=".85"/><rect x="40" y="430" width="180" height="40" rx="6" fill="url(#hotglow)"/>
+ <rect x="0" y="0" width="6" height="560" fill="#ff8080" opacity=".35"/>
+ <circle cx="236" cy="24" r="7" fill="#ff3d3d"/></g>`;
+const L={};
+// 1. спальня ночью
+L.room=`<g class="L0"><rect x="-100" width="1300" height="1140" fill="url(#nightwall)"/>
+  <rect x="120" y="120" width="380" height="460" fill="url(#sky)"/>
+  ${Array.from({length:22},(_,i)=>`<circle cx="${140+(i*67)%340}" cy="${140+(i*41)%250}" r="${1+i%3}" fill="#fff" class="star" opacity=".8"/>`).join('')}
+  <circle cx="400" cy="220" r="46" fill="#e8efff"/><circle cx="400" cy="220" r="110" fill="url(#cyan)" opacity=".35"/>
+  <g fill="#0a1128">${[[120,420,90,160],[215,380,70,200],[290,440,110,140],[405,400,95,180]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}</g>
+  <g fill="#ffcf6b" opacity=".75">${[[140,450],[240,410],[250,470],[320,470],[430,430],[455,500]].map(([x,y])=>`<rect x="${x}" y="${y}" width="10" height="13"/>`).join('')}</g>
+  <rect x="104" y="104" width="412" height="492" fill="none" stroke="#2b3655" stroke-width="20"/><line x1="310" y1="110" x2="310" y2="590" stroke="#2b3655" stroke-width="12"/>
+  <g id="shadowman" opacity="0"><path d="M440,600 v-90 q0,-38 30,-44 q-18,-14 -18,-34 a26,26 0 1 1 52,0 q0,20 -18,34 q30,6 30,44 v90z" fill="#02040a"/><ellipse cx="470" cy="470" rx="22" ry="10" fill="#5fe0ff" opacity=".7"/></g>
+ </g>
+ <g class="L1"><polygon points="500,130 980,1140 300,1140 120,600" fill="url(#beam)"/>
+  <rect x="-100" y="900" width="1300" height="260" fill="url(#tile)"/><rect x="-100" y="890" width="1300" height="16" fill="#1c2540"/>
+  <g transform="translate(40 720)"><rect width="560" height="170" rx="18" fill="#1b2340"/><rect y="-60" width="70" height="230" rx="10" fill="#141a30"/><rect x="60" y="30" width="480" height="110" rx="40" fill="#2a3a6a"/>
+   <path d="M130,40 q120,-50 260,-10 q120,30 140,10 v90 h-400z" fill="#34477e"/><circle cx="105" cy="58" r="40" fill="#e8c4a0"/><path d="M68,50 q30,-46 76,-6 q-30,-12 -76,6z" fill="#2b1d16"/>
+   <text id="zzz" x="140" y="-20" font-family="IN" font-weight="900" font-size="46" fill="#9fc4ff" opacity=".8">z</text></g>
+  ${pcTower(720,370,0.95)}
+ </g>
+ <g class="L2"><g id="dust">${Array.from({length:40},(_,i)=>`<circle r="${1.5+i%3}" fill="#cfe0ff" opacity=".55"/>`).join('')}</g>
+  <path d="M-60,1140 C0,1000 120,980 160,1140z" fill="#05070f"/><path d="M1000,1140 C1040,980 1150,960 1180,1140z" fill="#05070f"/></g>`;
+// 2. ПК на просвет: труба с монетами в ночной город
+L.xray=`<g class="L0"><rect x="-100" width="1300" height="1140" fill="#04081a"/>
+  <g fill="#0b1636">${Array.from({length:12},(_,i)=>`<rect x="${560+i*55}" y="${380-((i*37)%160)}" width="50" height="${500+((i*37)%160)}"/>`).join('')}</g>
+  <g fill="#ffcf6b" opacity=".55">${Array.from({length:40},(_,i)=>`<rect x="${570+(i*29)%640}" y="${420+(i*53)%380}" width="8" height="11"/>`).join('')}</g>
+  <circle cx="980" cy="150" r="34" fill="#e8efff"/></g>
+ <g class="L1"><g transform="translate(70 170)"><rect width="440" height="820" rx="20" fill="#0d1222" stroke="#2c6aa0" stroke-width="4"/>
+   <rect x="30" y="40" width="380" height="460" rx="10" fill="#0a2a3a" stroke="#2c6aa0" stroke-width="3"/>
+   <g id="cpuX" transform="translate(220 170)"><rect x="-80" y="-80" width="160" height="160" rx="12" fill="#123a50" stroke="#5fe0ff" stroke-width="5"/><text y="12" font-family="IN" font-weight="900" font-size="34" fill="#5fe0ff" text-anchor="middle">CPU</text><circle r="150" fill="url(#hotglow)" class="hotc" opacity="0"/></g>
+   <g id="gpuX" transform="translate(220 400)"><rect x="-170" y="-50" width="340" height="100" rx="12" fill="#3a1410" stroke="#ff6a2a" stroke-width="5"/><text y="14" font-family="IN" font-weight="900" font-size="34" fill="#ffb27a" text-anchor="middle">ВИДЕОКАРТА</text><ellipse rx="260" ry="140" fill="url(#hotglow)" class="hotg" opacity="0"/></g>
+   <g transform="translate(220 680)"><text font-family="IN" font-weight="900" font-size="90" fill="#ff4b4b" text-anchor="middle" id="tempX">45°</text></g></g>
+  <path id="pipe" d="M480,570 C620,570 600,330 760,320 C900,312 900,520 1040,520" fill="none" stroke="#1d2a45" stroke-width="54" stroke-linecap="round"/>
+  <path d="M480,570 C620,570 600,330 760,320 C900,312 900,520 1040,520" fill="none" stroke="#2e4570" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+  <g id="coins">${Array.from({length:9},(_,i)=>`<g class="coin"><circle r="24" fill="#FFC531" stroke="#b07a10" stroke-width="5"/><text y="11" font-family="IN" font-weight="900" font-size="30" fill="#b07a10" text-anchor="middle">₿</text></g>`).join('')}</g>
+  <g id="thief" transform="translate(960 700)"><path d="M-70,180 v-120 q0,-50 40,-58 q-24,-18 -24,-44 a54,54 0 1 1 108,0 q0,26 -24,44 q40,8 40,58 v120z" fill="#02040a"/><rect x="-60" y="40" width="120" height="70" rx="6" fill="#0c1424"/><ellipse cx="0" cy="-30" rx="60" ry="26" fill="#5fe0ff" opacity=".45" filter="url(#blur6)"/></g></g>
+ <g class="L2"><rect x="-100" y="1050" width="1300" height="120" fill="#02040a"/></g>`;
+// 3. коридор: счётчик, рубли, градусник
+L.meter=`<g class="L0"><rect x="-100" width="1300" height="1140" fill="url(#brick)"/><rect x="-100" width="1300" height="1140" fill="#0a0f22" opacity=".45"/>
+  <circle cx="540" cy="80" r="380" fill="url(#warm)" opacity=".7"/><line x1="540" y1="0" x2="540" y2="80" stroke="#111" stroke-width="5"/><circle cx="540" cy="96" r="22" fill="#ffe2a0"/></g>
+ <g class="L1"><g transform="translate(300 230)"><rect width="480" height="560" rx="18" fill="#cfd5df"/><rect x="18" y="18" width="444" height="524" rx="10" fill="#e9edf3"/>
+   <rect x="60" y="70" width="360" height="110" rx="8" fill="#14181f"/><text id="kwh" x="240" y="152" font-family="IN" font-weight="900" font-size="74" fill="#ff4b4b" text-anchor="middle">04 271</text>
+   <text x="240" y="230" font-family="IN" font-weight="800" font-size="30" fill="#4a5060" text-anchor="middle">кВт·ч</text>
+   <g transform="translate(240 380)"><circle r="110" fill="#fff" stroke="#9aa0ab" stroke-width="6"/><rect id="disk" x="-100" y="-10" width="200" height="20" rx="6" fill="#14181f"/><rect id="mark" x="80" y="-10" width="20" height="20" fill="#ff4b4b"/></g>
+   <ellipse cx="240" cy="590" rx="260" ry="26" fill="#000" opacity=".5" filter="url(#blur6)"/></g>
+  <g id="thermo" transform="translate(860 300)"><rect x="-26" y="0" width="52" height="420" rx="26" fill="#e9edf3"/><circle cy="450" r="56" fill="#e9edf3"/><circle cy="450" r="40" fill="#ff4b4b"/>
+   <rect id="mercury" x="-12" y="400" width="24" height="60" rx="12" fill="#ff4b4b"/><text id="tval" x="0" y="-20" font-family="IN" font-weight="900" font-size="54" fill="#ff4b4b" text-anchor="middle">45°</text></g>
+  <g id="fanW" transform="translate(170 640)">${fan(0,0,90,'fw')}<path id="crack" d="M-60,-40 l30,20 l-10,30 l40,20" stroke="#fff" stroke-width="5" fill="none" opacity="0"/></g></g>
+ <g class="L2"><g id="bills">${Array.from({length:6},(_,i)=>`<g class="bill"><rect x="-70" y="-34" width="140" height="68" rx="6" fill="#5aa86a"/><rect x="-60" y="-24" width="120" height="48" rx="4" fill="none" stroke="#c9f0d0" stroke-width="3"/><text y="12" font-family="IN" font-weight="900" font-size="30" fill="#e8ffe8" text-anchor="middle">₽</text><ellipse cy="40" rx="60" ry="24" fill="#ff8a3d" opacity=".0" class="burn"/></g>`).join('')}</g></g>`;
+// 4. «бесплатная» игра
+L.box=`<g class="L0"><rect x="-100" width="1300" height="1140" fill="#120c22"/><circle cx="540" cy="420" r="520" fill="url(#cyan)" opacity=".25"/>
+  <g transform="translate(140 120)"><rect width="800" height="470" rx="18" fill="#0a0d16"/><rect x="20" y="20" width="760" height="430" rx="8" fill="#141b33"/>
+   <rect x="60" y="70" width="680" height="70" rx="10" fill="#1f2a4a"/><rect x="60" y="70" width="0" height="70" rx="10" fill="#2FD08A" id="dlbar"/>
+   <text x="400" y="118" font-family="IN" font-weight="900" font-size="34" fill="#fff" text-anchor="middle" id="dltxt">Загрузка… 0%</text>
+   <text x="400" y="240" font-family="IN" font-weight="900" font-size="54" fill="#FFC531" text-anchor="middle">ИГРА_REPACK_FREE</text>
+   <text x="400" y="300" font-family="IN" font-weight="800" font-size="30" fill="#8d98b5" text-anchor="middle">без регистрации · без вирусов 😉</text></g></g>
+ <g class="L1"><rect x="-100" y="760" width="1300" height="400" fill="url(#wood)"/><rect x="-100" y="760" width="1300" height="12" fill="#5a4030"/>
+  <g transform="translate(380 520)"><ellipse cx="160" cy="300" rx="220" ry="26" fill="#000" opacity=".6" filter="url(#blur6)"/>
+   <path d="M0,60 l160,-60 l160,60 v220 l-160,60 l-160,-60z" fill="#3a2a6a"/><path d="M0,60 l160,60 l160,-60 l-160,-60z" fill="#5a46a0"/><path d="M160,120 v220 l160,-60 v-220z" fill="#2a1e50"/>
+   <rect x="30" y="140" width="110" height="60" rx="6" fill="#FFC531" transform="skewY(20)"/>
+   <g id="worm"><path d="M150,70 C120,-40 210,-80 230,-10" stroke="#7a2a40" stroke-width="44" fill="none" stroke-linecap="round"/><circle cx="226" cy="-22" r="34" fill="#9a3550"/><circle cx="214" cy="-30" r="9" fill="#fff"/><circle cx="238" cy="-30" r="9" fill="#fff"/><circle cx="216" cy="-28" r="4" fill="#000"/><circle cx="240" cy="-28" r="4" fill="#000"/><path d="M210,-8 q16,10 32,0" stroke="#000" stroke-width="4" fill="none"/>
+    <g transform="translate(270 -70) rotate(-15)"><circle r="20" fill="#FFC531" stroke="#b07a10" stroke-width="4"/><text y="9" font-family="IN" font-weight="900" font-size="24" fill="#b07a10" text-anchor="middle">₿</text></g></g></g></g>
+ <g class="L2"><path d="M-80,1140 C-20,960 140,940 200,1140z" fill="#06040c"/></g>`;
+// 5. Диспетчер задач — майнер прячется
+L.tm=`<g class="L0"><rect x="-100" width="1300" height="1140" fill="#060914"/><circle cx="540" cy="520" r="560" fill="url(#cyan)" opacity=".18"/></g>
+ <g class="L1"><g transform="translate(90 120)"><rect width="900" height="680" rx="22" fill="#11151f"/><rect x="18" y="18" width="864" height="620" rx="8" fill="#0d1b2e"/>
+   <g id="tmw" opacity="0"><rect x="60" y="60" width="780" height="540" rx="10" fill="#f3f4f7"/><rect x="60" y="60" width="780" height="60" rx="10" fill="#dfe2e7"/><text x="90" y="100" font-family="IN" font-weight="800" font-size="28" fill="#2a2f3a">Диспетчер задач</text>
+    <text x="100" y="170" font-family="IN" font-weight="900" font-size="30" fill="#2a2f3a">ЦП</text><text x="100" y="390" font-family="IN" font-weight="900" font-size="30" fill="#2a2f3a">Графический процессор</text>
+    <rect x="100" y="190" width="700" height="150" fill="#e7f0fb" stroke="#9ab7d8" stroke-width="2"/><rect x="100" y="410" width="700" height="150" fill="#fbeee7" stroke="#d8b09a" stroke-width="2"/>
+    <polyline id="g1" fill="none" stroke="#2b6fe0" stroke-width="5"/><polyline id="g2" fill="none" stroke="#e06a2b" stroke-width="5"/>
+    <text id="pc1" x="790" y="170" font-family="IN" font-weight="900" font-size="30" fill="#2b6fe0" text-anchor="end">97%</text><text id="pc2" x="790" y="390" font-family="IN" font-weight="900" font-size="30" fill="#e06a2b" text-anchor="end">99%</text></g>
+   <g id="hideworm"><circle cx="0" cy="0" r="34" fill="#9a3550"/><circle cx="-12" cy="-8" r="9" fill="#fff"/><circle cx="12" cy="-8" r="9" fill="#fff"/><circle cx="-10" cy="-6" r="4" fill="#000"/><circle cx="14" cy="-6" r="4" fill="#000"/></g></g>
+  <rect x="420" y="800" width="240" height="70" fill="#11151f"/><rect x="340" y="866" width="400" height="24" rx="12" fill="#11151f"/></g>
+ <g class="L2"><rect x="-100" y="980" width="1300" height="200" fill="url(#wood)"/></g>`;
+// 6. финал
+L.fin=`<g class="L0"><rect x="-100" width="1300" height="1140" fill="url(#nightwall)"/><circle cx="540" cy="460" r="520" fill="url(#redglow)" opacity=".5"/></g>
+ <g class="L1">${pcTower(410,170,1.05)}<g id="mag" transform="translate(700 420)"><circle r="150" fill="#9fc4ff" opacity=".12" stroke="#C6FF3D" stroke-width="22"/><line x1="105" y1="105" x2="230" y2="230" stroke="#C6FF3D" stroke-width="36" stroke-linecap="round"/>
+  <g transform="translate(0 -6)"><rect x="-56" y="-12" width="112" height="96" rx="14" fill="#FFC531"/><path d="M-36,-12 v-28 a36,36 0 0 1 72,0 v28" fill="none" stroke="#FFC531" stroke-width="16"/><circle cy="36" r="12" fill="#0b0e18"/></g></g></g>
+ <g class="L2"><rect x="-100" y="1000" width="1300" height="200" fill="url(#tile)"/></g>`;
+const LOCS=[['room',0,6.1,'cut'],['xray',6.1,11.5,'slide'],['meter',11.5,15.2,'whip'],['box',15.2,20.3,'zoom'],['tm',20.3,25.4,'slide'],['fin',25.4,99,'zoom']];
+const stage=$('stage');
+LOCS.forEach(([k])=>{ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 1080 1140'); s.setAttribute('class','loc'); s.id='L_'+k; s.innerHTML=DEFS+`<g class="cam">${L[k]}</g>`; stage.appendChild(s); });
+const Q=(k,sel)=>$('L_'+k).querySelector(sel), QA=(k,sel)=>$('L_'+k).querySelectorAll(sel);
+function subs2(t){
+  let gi=-1; GROUPS.forEach((g,i)=>{ if(t>=g[0].s-0.08) gi=i; });
+  const S=$('subs'); if(gi<0){S.innerHTML='';return;}
+  const g=GROUPS[gi], last=g[g.length-1], next=GROUPS[gi+1];
+  const vis = t < (next? next[0].s-0.08 : last.e+0.8);
+  S.innerHTML = vis? g.map(w=>{ let x=w.w, c=''; if(x[0]==='*'){c='k';x=x.slice(1);} else if(x[0]==='!'){c='r';x=x.slice(1);}
+    x=x.replace(/[«»]/g,'').replace(/[.,:?!]+$/,'').replace(/~/g,' ');
+    const on=t>=w.s-0.04; const sc= on && t<w.s+0.14 ? 1.07:1;
+    return `<span class="w ${c} ${on?'on':''}" style="transform:scale(${sc})">${x}</span>`; }).join(' '):'';
+}
+function stamp(el,t,a,b,rot=-5){ if(t<a||t>=b){el.style.visibility='hidden';return;} el.style.visibility='visible';
+  const v=lin(t,a,a+0.16); el.style.opacity=Math.min(v*3,1)*(1-lin(t,b-0.2,b)); el.style.transform=`rotate(${rot}deg) scale(${2.3-1.3*eo(v)})`; }
+function ptAt(path,f){ const L=path.getTotalLength(); return path.getPointAtLength(L*f); }
+const SHAKES=[5.16,12.28,18.68,22.96];
+function frame(t){
+  const TR=0.28;
+  LOCS.forEach(([k,a,b,tp],i)=>{ const el=$('L_'+k);
+    if(t<a || t>=b+TR){ el.style.visibility='hidden'; return; }
+    el.style.visibility='visible'; el.style.zIndex=t<b?2:1; let tr='';
+    if(t<a+TR && i>0){ const p=eo(lin(t,a,a+TR));
+      if(tp==='slide') tr=`translateX(${1080*(1-p)}px)`; else if(tp==='whip') tr=`translateY(${-1140*(1-p)}px)`; else if(tp==='zoom'){ el.style.opacity=p; tr=`scale(${1.6-0.6*p})`; } }
+    else el.style.opacity=1;
+    if(t>=b){ const p=eo(lin(t,b,b+TR)); tr=`scale(${1-0.08*p})`; el.style.filter=`brightness(${1-0.5*p})`; } else el.style.filter='none';
+    let sh=0; SHAKES.forEach(s=>{ if(t>=s&&t<s+0.3) sh=Math.sin(t*95)*14*(1-lin(t,s,s+0.3)); });
+    el.style.transform=tr+` translate(${sh}px,${sh*0.5}px)`;
+    // параллакс: слои едут с разной скоростью, камера медленно наезжает
+    const p=lin(t,a,b), z=1+0.06*p;
+    Q(k,'.cam').setAttribute('transform',`translate(540 570) scale(${z}) translate(-540 -570)`);
+    Q(k,'.L0').setAttribute('transform',`translate(${-20*p} 0)`); Q(k,'.L1').setAttribute('transform',`translate(${-55*p} 0)`); Q(k,'.L2').setAttribute('transform',`translate(${-130*p} 0)`);
+  });
+  let fw=0; [5.16,22.96].forEach(s=>{ if(t>=s&&t<s+0.22) fw=0.4*(1-lin(t,s,s+0.22)); }); $('flashw').style.opacity=fw;
+  // вентиляторы крутятся быстрее по мере нагрузки
+  const spin = t<0.4? t*200 : 80 + (t-0.4)*1400;
+  ['fa','fb','fw'].forEach(id=>document.querySelectorAll('#'+id).forEach(g=>g.setAttribute('transform',`rotate(${spin%360})`)));
+  document.querySelectorAll('.pcg').forEach(g=>g.setAttribute('opacity',0.55+0.25*Math.sin(t*5)+0.2*lin(t,0.4,2)));
+  // 1 комната
+  QA('room','#dust circle').forEach((c,i)=>{ const x=(160+(i*83)%520 + t*(10+i%5*4))%700+160, y=(200+(i*61)%700 - t*(14+i%4*5)+2000)%800+150; c.setAttribute('cx',x); c.setAttribute('cy',y); });
+  const zz=Q('room','#zzz'); if(zz){ zz.setAttribute('y',-20-((t*30)%60)); zz.setAttribute('opacity',0.9-((t*30)%60)/70); }
+  const sm=Q('room','#shadowman'); if(sm) sm.setAttribute('opacity', lin(t,5.0,5.5)*0.95);
+  // 2 рентген
+  const hc=Q('xray','.hotc'), hg=Q('xray','.hotg');
+  if(hg) hg.setAttribute('opacity', lin(t,8.52,8.9)*(0.8+0.2*Math.sin(t*9)));
+  if(hc) hc.setAttribute('opacity', lin(t,9.32,9.7)*(0.6+0.2*Math.sin(t*7)));
+  const tx=Q('xray','#tempX'); if(tx) tx.textContent=Math.round(45+45*eo(lin(t,8.52,10.5)))+'°';
+  const pipe=Q('xray','#pipe');
+  if(pipe) QA('xray','.coin').forEach((c,i)=>{ const f=((t-11.0)*0.45+i/9)%1; if(t<11.0){c.setAttribute('opacity',0);return;} const pt=ptAt(pipe,f); c.setAttribute('opacity',1); c.setAttribute('transform',`translate(${pt.x} ${pt.y}) rotate(${t*200+i*40})`); });
+  const th=Q('xray','#thief'); if(th) th.setAttribute('opacity', 0.3+0.7*lin(t,10.6,11.0));
+  // 3 счётчик
+  const dk=Q('meter','#disk'), mk=Q('meter','#mark'); const rot=(t-11.5)*(t>=12.88?900:200);
+  if(dk){ dk.setAttribute('transform',`rotate(${rot})`); mk.setAttribute('transform',`rotate(${rot})`); }
+  const kw=Q('meter','#kwh'); if(kw) kw.textContent='04 '+String(271+Math.floor(Math.max(0,t-12.88)*37)).padStart(3,'0');
+  const mc=Q('meter','#mercury'), tv=Q('meter','#tval'); if(mc){ const h=60+300*eo(lin(t,13.52,14.1)); mc.setAttribute('y',460-h); mc.setAttribute('height',h); tv.textContent=Math.round(45+45*eo(lin(t,13.52,14.1)))+'°'; }
+  const cr=Q('meter','#crack'); if(cr) cr.setAttribute('opacity', t>=14.28?1:0);
+  QA('meter','.bill').forEach((b,i)=>{ const f=lin(t,12.28+i*0.18,13.6+i*0.18); b.setAttribute('transform',`translate(${120+i*170} ${1000-380*f}) rotate(${-10+i*7+f*30}) scale(${1-0.6*f})`); b.setAttribute('opacity', t<12.28?0: 1-lin(t,13.2+i*0.18,13.7+i*0.18)); b.querySelector('.burn').setAttribute('opacity', f>0.2?0.8:0); });
+  // 4 игра
+  const bar=Q('box','#dlbar'), dt=Q('box','#dltxt'); if(bar){ const f=eo(lin(t,15.3,17.2)); bar.setAttribute('width',680*f); dt.textContent= f>=1?'Готово ✓':'Загрузка… '+Math.round(f*100)+'%'; }
+  const wm=Q('box','#worm'); if(wm){ const v=eb(lin(t,17.36,17.75)); wm.setAttribute('transform',`translate(0 ${120*(1-v)})`); wm.setAttribute('opacity',cl(v*1.5)); }
+  // 5 диспетчер
+  const tw=Q('tm','#tmw'); if(tw){ const v=eo(lin(t,21.96,22.3)); tw.setAttribute('opacity',v); tw.setAttribute('transform',`translate(450 340) scale(${0.8+0.2*v}) translate(-450 -340)`); }
+  const drop=eo(lin(t,22.96,23.5));
+  const mk2=(id,base,pc,ix)=>{ const pl=Q('tm',id); if(!pl) return; let pts=[]; for(let i=0;i<=40;i++){ const x=100+i*17.5; const hi = base + Math.sin(i*1.3+t*6+ix)*8; const lv = 6+Math.sin(i*0.9+ix)*3; const w = i/40 > (1-drop)? lv : hi; pts.push(`${x},${(ix?560:340)-w*1.4}`);} pl.setAttribute('points',pts.join(' ')); Q('tm',pc).textContent = drop>0.6? (ix?'2%':'3%') : (ix?'99%':'97%'); };
+  mk2('#g1',90,'#pc1',0); mk2('#g2',92,'#pc2',1);
+  const hw=Q('tm','#hideworm'); if(hw){ const v=lin(t,23.56,24.0); const x=820+120*v, y=330+40*Math.sin(v*3); hw.setAttribute('transform',`translate(${t<21.96?450:x} ${t<21.96?330:y}) scale(${1-0.3*v})`); hw.setAttribute('opacity', t<21.96?1: 1-lin(t,23.8,24.1)); }
+  // 6 финал
+  const mg=Q('fin','#mag'); if(mg) mg.setAttribute('transform',`translate(${640+60*Math.sin(t*1.6)} ${420+30*Math.cos(t*2)})`);
+  pop($('fin'),t,28.16,{dy:40,from:.7});
+  stamp($('stB'),t,12.28,15.2,-5); stamp($('stF'),t,18.68,20.3,4); stamp($('stH'),t,24.16,25.4,-4);
+  // HUD
+  pop($('hud'),t,0.05,{dy:-40,from:.6});
+  let load = Math.round(3+94*eo(lin(t,0.4,2.0)));
+  if(t>=22.96 && t<25.4) load = Math.round(97-94*drop);
+  if(t>=25.4) load=97;
+  const fake = t>=22.96 && t<25.4;
+  $('hv').textContent = load+'%'+(fake&&drop>0.6?' ?':'');
+  const bad = load>50; $('hud').style.color = bad?'#FF4B4B':'#C6FF3D'; $('hud').style.borderColor = bad?'#FF4B4B':'#C6FF3D';
+  const pulse=a=>1+0.1*Math.sin(lin(t,a,a+0.35)*Math.PI); $('hud').style.transform+=` scale(${pulse(2.0)*pulse(22.96)})`;
+  subs2(t);
+}
+window.frame=frame;
+</script></body></html>
