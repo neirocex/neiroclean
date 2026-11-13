@@ -26,6 +26,10 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1a1028;font-fam
 #subs .w.on{color:#fff}
 #subs .w.k.on{color:#FFB547;text-shadow:0 0 30px rgba(255,181,71,.55),0 5px 0 rgba(0,0,0,.6)}
 #subs .w.r.on{color:var(--red);text-shadow:0 0 30px rgba(255,75,75,.55),0 5px 0 rgba(0,0,0,.6)}
+#hook{left:70px;right:70px;top:560px;z-index:5;background:rgba(8,10,20,.94);border:7px solid #C6FF3D;border-radius:30px;padding:40px 36px;text-align:center;box-shadow:0 0 80px rgba(198,255,61,.35),0 30px 80px rgba(0,0,0,.7)}
+#hook .a{font-size:70px;font-weight:900;line-height:1.05;letter-spacing:-1px;color:#fff}
+#hook .b{font-size:70px;font-weight:900;line-height:1.05;letter-spacing:-1px;color:#FF4B4B;margin-top:10px}
+#hook .n{display:inline-block;margin-top:26px;font-size:120px;font-weight:900;color:#FF4B4B;letter-spacing:-3px;line-height:1;text-shadow:0 0 40px rgba(255,75,75,.6)}
 </style></head><body>
 <div id="bg" class="abs"></div>
 <div id="stage" class="abs"></div>
@@ -35,6 +39,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1a1028;font-fam
 <div id="stA" class="abs stamp" style="left:230px;top:1150px;border-color:var(--red);color:var(--red)">НЕ ТА КАРТА</div>
 <div id="tgX" class="abs tagp" style="left:380px;top:420px;font-size:56px;background:#FFB547">×2–3</div>
 <div id="fin" class="abs"><div class="b">ПРОВЕРЬ В ПРОФИЛЕ</div><div class="s">одна настройка</div></div>
+<div id="hook" class="abs"><div class="a">НОУТ ИГРОВОЙ —</div><div class="b">А ИГРА НА ВСТРОЕННОЙ</div><div class="n">24 FPS</div></div>
 <div id="subs" class="abs"></div>
 <script>
 const WORDS = __WORDS__;
@@ -160,6 +165,7 @@ function frame(t){
   $('hv').textContent=fps; const bad = fps==='24'||fps==='22'||fps==='35';
   $('hud').style.color = bad?'#FF4B4B':'#C6FF3D'; $('hud').style.borderColor = bad?'#FF4B4B':'#C6FF3D';
   const pulse=a=>1+0.1*Math.sin(lin(t,a,a+0.35)*Math.PI); $('hud').style.transform+=` scale(${pulse(14.71)*pulse(17.83)})`;
+  { const h=$('hook'); const o=1-lin(t,1.7,2.0); h.style.opacity=o; h.style.visibility=o<=0?'hidden':'visible'; h.style.transform=`scale(${1-0.04*lin(t,0,1.7)+0.15*lin(t,1.7,2.0)})`; }
   subs2(t);
 }
 window.frame=frame;
