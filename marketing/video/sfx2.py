@@ -100,6 +100,14 @@ def ev(v):
         K([71.3+i*0.28 for i in range(5)],0.45); E.append((CH,73.31,0.35))
         E.append((pop(900,0.1),74.55,0.4)); E.append((pop(1200,0.1),75.47,0.45)); E.append((pop(600,0.1),75.75,0.4)); E.append((pop(1000,0.1),76.59,0.35))
         E.append((riser(1.4),80.5,0.5)); E.append((boom(0.8),81.95,0.8)); E.append((pop(1000,0.1),82.55,0.4)); E.append((pop(1200,0.1),84.87,0.45))
+    if v=='h2':
+        dur,pulse=23.2,(0.5,21.0)
+        E.append((BO,0.0,0.9)); E.append((pop(400,0.12),2.92,0.6)); K([0.3+k*0.17 for k in range(16)],0.08)
+        W([3.55,6.25,13.9,15.95,18.4],0.45)
+        E.append((pop(900,0.1),4.28,0.45)); E.append((BZ,4.96,0.35)); E.append((pop(700,0.1),5.3,0.35))
+        E.append((pop(600,0.1),8.0,0.4)); E.append((pop(400,0.14),10.08,0.55)); E.append((riser(0.6),12.12,0.4)); E.append((boom(0.7),13.24,0.85))
+        E.append((pop(700,0.1),14.1,0.4)); E.append((CH,14.71,0.45)); E.append((pop(1200,0.1),14.95,0.4))
+        E.append((pop(500,0.1),16.23,0.45)); E.append((BZ,17.83,0.45)); E.append((pop(900,0.12),18.6,0.45)); E.append((CH,21.11,0.4))
     return dur,pulse,E
 
 v=sys.argv[1]; dur,(p0,p1),E=ev(v)
