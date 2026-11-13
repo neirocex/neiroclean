@@ -1,0 +1,349 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:IN;src:url('InterDisplay-Bold.otf');font-weight:700}
+@font-face{font-family:IN;src:url('InterDisplay-ExtraBold.otf');font-weight:800}
+@font-face{font-family:IN;src:url('InterDisplay-Black.otf');font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#13151b;font-family:IN;color:#fff}
+.abs{position:absolute}
+:root{--red:#FF4B4B;--grn:#2FD08A;--yel:#FFC531;--cy:#3FC8FF;--paper:#F4F1EA;--ink:#1d2029}
+#stage{left:0;top:330px;width:1080px;height:1080px;overflow:hidden;z-index:0}
+.loc{position:absolute;left:0;top:0;width:1080px;height:1080px;visibility:hidden}
+#flashw{left:0;top:330px;width:1080px;height:1080px;background:#fff;opacity:0;pointer-events:none}
+#fade{left:0;right:0;top:1300px;height:200px;background:linear-gradient(transparent,#13151b)}
+.hud{top:150px;height:118px;border:4px solid;border-radius:20px;background:rgba(14,16,22,.92);text-align:center;padding-top:14px}
+.hud .l{font-size:25px;font-weight:800;color:#9aa0ab;letter-spacing:1px}
+.hud .v{font-size:56px;font-weight:900;line-height:1.05;margin-top:2px;letter-spacing:-1px}
+#h1{left:40px;width:300px;border-color:var(--red);color:var(--red)}
+#h2{left:360px;width:340px;border-color:var(--grn);color:var(--grn)}
+#h3{left:720px;width:320px;border-color:var(--yel);color:var(--yel)}
+.fly{font-size:58px;font-weight:900;text-shadow:0 0 30px currentColor}
+.stamp{font-size:84px;font-weight:900;padding:8px 34px;border:8px solid;border-radius:14px;background:rgba(20,22,28,.9);white-space:nowrap;letter-spacing:1px}
+.tagp{font-size:34px;font-weight:900;padding:10px 22px;border-radius:10px;background:var(--paper);color:var(--ink);white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.choice{width:470px;height:330px;border-radius:18px;background:rgba(14,16,22,.95);border:6px solid;text-align:center;padding-top:30px}
+.choice .t{font-size:44px;font-weight:900;line-height:1.08}
+.choice .g{font-size:60px;white-space:nowrap;font-weight:900;margin-top:16px;letter-spacing:-2px;line-height:1}
+.choice .s{font-size:28px;font-weight:800;color:#9aa0ab;margin-top:10px}
+#subs{left:50px;right:50px;top:1500px;text-align:center;font-size:74px;font-weight:900;line-height:1.12;text-transform:uppercase;letter-spacing:-1px;
+ text-shadow:0 5px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.8)}
+#subs .w{display:inline-block;margin:0 10px;color:#5d626d}
+#subs .w.on{color:#fff}
+#subs .w.k.on{color:var(--yel);text-shadow:0 0 30px rgba(255,197,49,.55),0 5px 0 rgba(0,0,0,.6)}
+#subs .w.r.on{color:var(--red);text-shadow:0 0 30px rgba(255,75,75,.55),0 5px 0 rgba(0,0,0,.6)}
+</style></head><body>
+
+<div id="stage" class="abs"></div>
+<div id="flashw" class="abs"></div>
+<div id="fade" class="abs"></div>
+
+<div id="h1" class="abs hud"><div class="l">ДО КАНИКУЛ</div><div class="v" id="h1v">21 ДЕНЬ</div></div>
+<div id="h2" class="abs hud"><div class="l">FPS В CS 2</div><div class="v" id="h2v">— / 60</div></div>
+<div id="h3" class="abs hud"><div class="l">БЮДЖЕТ</div><div class="v" id="h3v">5 000 ₽</div></div>
+<div id="fl" class="abs fly" style="left:760px;top:285px;color:#FF4B4B">−3 000</div>
+
+<!-- оверлеи -->
+<div id="st26" class="abs stamp" style="left:400px;top:900px;border-color:var(--yel);color:var(--yel);font-size:90px">2026</div>
+<div id="tgM" class="abs tagp" style="left:620px;top:700px">МИША, 14</div>
+<div id="stNo" class="abs stamp" style="left:150px;top:1120px;border-color:var(--red);color:var(--red);font-size:62px">БОЛЬШЕ НЕ БУДЕТ</div>
+<div id="stNV" class="abs stamp" style="left:250px;top:1010px;border-color:var(--red);color:var(--red)">НЕ ВАРИАНТ</div>
+<div id="tgR" class="abs tagp" style="left:300px;top:1180px;font-size:40px">ТОЛЬКО Б/У</div>
+<div id="stScam" class="abs stamp" style="left:290px;top:760px;border-color:var(--red);color:var(--red);font-size:110px">РАЗВОД</div>
+<div id="tgSpec" class="abs tagp" style="left:110px;top:470px;font-size:38px">4 ЯДРА · 8 ГБ</div>
+<div id="tgPrice" class="abs tagp" style="left:640px;top:470px;font-size:48px;background:#FFC531">3 000 ₽</div>
+<div id="stPlay" class="abs stamp" style="left:200px;top:1100px;border-color:var(--red);color:var(--red);font-size:70px">ИГРАТЬ НЕЛЬЗЯ</div>
+<div id="tgGPU" class="abs tagp" style="left:300px;top:450px;font-size:40px">НУЖНА ВИДЕОКАРТА</div>
+<div id="stPow" class="abs stamp" style="left:220px;top:1110px;border-color:var(--red);color:var(--red);font-size:72px">НЕТ ПИТАНИЯ</div>
+<div id="ch1" class="abs choice" style="left:40px;top:1100px;border-color:var(--grn)"><div class="t">СЛАБАЯ<br>КАРТА</div><div class="g" style="color:var(--grn)" id="ch1g">в бюджете</div><div class="s" id="ch1s">но 60 FPS не обещает</div></div>
+<div id="ch2" class="abs choice" style="left:570px;top:1100px;border-color:var(--red)"><div class="t">БЛОК ПИТАНИЯ<br>+ КАРТА</div><div class="g" style="color:var(--red)" id="ch2g">за бюджетом</div><div class="s" id="ch2s">придётся что-то продать</div></div>
+<div id="ili" class="abs" style="left:480px;top:1200px;width:120px;height:120px;border-radius:50%;background:#FFC531;color:#1d2029;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center;border:6px solid #13151b">ИЛИ</div>
+<div id="cta1" class="abs" style="left:0;right:0;top:420px;text-align:center"><div style="display:inline-block;background:#F4F1EA;color:#1d2029;font-size:42px;font-weight:900;padding:18px 36px;border-radius:40px">💬 решай в комментариях</div></div>
+<div id="tgX3" class="abs tagp" style="left:150px;top:1150px;font-size:44px;background:#3FC8FF">СЛЕДУЮЩАЯ СБОРКА · ×3</div>
+<div id="cta2" class="abs" style="left:0;right:0;top:1150px;text-align:center"><div id="subbtn" style="display:inline-block;background:#FF4B4B;color:#fff;font-size:48px;font-weight:900;padding:22px 56px;border-radius:14px">ПОДПИСАТЬСЯ</div><div style="font-size:32px;font-weight:800;color:#e3e6ec;margin-top:14px;text-shadow:0 2px 8px #000">пока нас меньше 1 000</div></div>
+
+<div id="subs" class="abs"></div>
+<script>
+const WORDS = __WORDS__;
+/*__COMMON__*/
+const SK='#f2c9a0';
+function face(mood){
+  let m = mood==='sad'?'<path d="M-16,-326 q16,-10 32,0" stroke="#1d2029" stroke-width="6" fill="none" stroke-linecap="round"/>'
+        : mood==='wow'?'<ellipse cx="0" cy="-328" rx="11" ry="14" fill="#1d2029"/>'
+        : mood==='angry'?'<path d="M-16,-324 q16,-9 32,0" stroke="#1d2029" stroke-width="6" fill="none" stroke-linecap="round"/><g stroke="#1d2029" stroke-width="7" stroke-linecap="round"><line x1="-36" y1="-386" x2="-12" y2="-376"/><line x1="36" y1="-386" x2="12" y2="-376"/></g>'
+        : '<path d="M-18,-334 q18,14 36,0" stroke="#1d2029" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  return `<circle cx="-22" cy="-362" r="8" fill="#1d2029"/><circle cx="22" cy="-362" r="8" fill="#1d2029"/>${m}`;
+}
+function hair(st,c){
+  if(st==='boy') return `<path d="M-66,-360 q-6,-82 66,-82 q72,0 66,82 q-10,-30 -30,-40 q-10,18 -40,12 q-30,-6 -32,-22 q-20,20 -30,50z" fill="${c}"/>`;
+  if(st==='dad') return `<path d="M-62,-382 q12,-56 62,-56 q50,0 62,56 q-62,-22 -124,0z" fill="${c}"/><rect x="-22" y="-342" width="44" height="10" rx="5" fill="${c}"/>`;
+  if(st==='mom') return `<circle cx="0" cy="-438" r="30" fill="${c}"/><path d="M-64,-370 q0,-70 64,-70 q64,0 64,70 q-30,-30 -64,-30 q-34,0 -64,30z" fill="${c}"/>`;
+  return '';
+}
+function P(o){
+  const s=o.s||1;
+  const legs = o.seated?'':`<rect x="-52" y="-160" width="44" height="160" rx="10" fill="${o.pants||'#2c3a5c'}"/><rect x="8" y="-160" width="44" height="160" rx="10" fill="${o.pants||'#2c3a5c'}"/><ellipse cx="-30" cy="0" rx="32" ry="12" fill="#1a1c22"/><ellipse cx="30" cy="0" rx="32" ry="12" fill="#1a1c22"/>`;
+  const hood = o.hood?`<path d="M-70,-300 q70,40 140,0 v30 q-70,30 -140,0z" fill="${o.hood}"/>`:'';
+  return `<g transform="translate(${o.x} ${o.y}) scale(${s})">${legs}
+   <rect x="-96" y="-292" width="32" height="150" rx="16" fill="${o.shirt}"/><rect x="64" y="-292" width="32" height="150" rx="16" fill="${o.shirt}"/>
+   <rect x="-72" y="-312" width="144" height="180" rx="42" fill="${o.shirt}"/>${hood}
+   <circle cx="0" cy="-364" r="64" fill="${SK}"/>${hair(o.hs,o.hc)}${face(o.mood)}${o.extra||''}</g>`;
+}
+const MISHA={shirt:'#e8732e',hood:'#c95a1e',hs:'boy',hc:'#3a2a1c'}, DAD={shirt:'#4a6a9c',hs:'dad',hc:'#3b3b3b',pants:'#2b2f3a'}, MOM={shirt:'#7a5cc2',hs:'mom',hc:'#7a3e22',pants:'#3a2e5c'};
+const DEFS=`<defs>
+ <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2b47"/><stop offset="1" stop-color="#17213a"/></linearGradient>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1430"/><stop offset="1" stop-color="#22325e"/></linearGradient>
+ <radialGradient id="scr" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9fd8ff" stop-opacity=".5"/><stop offset="1" stop-color="#9fd8ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="warm" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffd58a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="spot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFC531" stop-opacity=".35"/><stop offset="1" stop-color="#FFC531" stop-opacity="0"/></radialGradient>
+ <radialGradient id="leak" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3FC8FF" stop-opacity=".9"/><stop offset="1" stop-color="#3FC8FF" stop-opacity="0"/></radialGradient>
+ <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2020"/><stop offset="1" stop-color="#13151b"/></linearGradient>
+ <linearGradient id="game" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c58a"/><stop offset="1" stop-color="#b98a52"/></linearGradient>
+ <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffffff10" stroke-width="2"/></pattern>
+</defs>`;
+const tower=(x,y,s=1,c='#c9ccd2')=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="0" y="0" width="150" height="300" rx="8" fill="${c}"/><rect x="0" y="0" width="150" height="300" rx="8" fill="none" stroke="#00000030" stroke-width="4"/><rect x="20" y="24" width="110" height="34" rx="4" fill="#2b2f37"/><rect x="20" y="70" width="110" height="10" rx="4" fill="#9aa0ab"/><circle cx="75" cy="130" r="12" fill="#2fa38c"/>${[0,1,2,3,4,5].map(i=>`<rect x="30" y="${180+i*16}" width="90" height="6" rx="3" fill="#00000025"/>`).join('')}</g>`;
+const room = (inner)=>`<rect width="1080" height="1080" fill="url(#wall)"/>
+ <rect x="70" y="110" width="330" height="400" rx="8" fill="url(#sky)" stroke="#d9cdb5" stroke-width="14"/><circle cx="320" cy="190" r="32" fill="#f6efd2"/><circle cx="335" cy="180" r="28" fill="#14204a"/>
+ <g fill="#0e1631"><rect x="77" y="360" width="70" height="143"/><rect x="150" y="320" width="60" height="183"/><rect x="214" y="380" width="80" height="123"/><rect x="298" y="340" width="95" height="163"/></g>
+ <line x1="235" y1="117" x2="235" y2="503" stroke="#d9cdb5" stroke-width="10"/><line x1="77" y1="300" x2="393" y2="300" stroke="#d9cdb5" stroke-width="10"/>
+ <g transform="translate(740 150)"><rect width="150" height="200" rx="6" fill="#2a3a63"/><circle cx="75" cy="80" r="40" fill="none" stroke="#FFC531" stroke-width="8"/><line x1="75" y1="30" x2="75" y2="130" stroke="#FFC531" stroke-width="6"/><line x1="25" y1="80" x2="125" y2="80" stroke="#FFC531" stroke-width="6"/></g>
+ <rect y="820" width="1080" height="260" fill="url(#floor)"/>${inner}`;
+const L={};
+// 1. Цены 2026
+L.price=`<rect width="1080" height="1080" fill="#151a26"/><rect width="1080" height="1080" fill="url(#grid)"/>
+ <ellipse cx="540" cy="520" rx="520" ry="420" fill="url(#spot)"/>
+ <g id="ram" transform="translate(150 260)"><rect width="780" height="170" rx="10" fill="#1f7a4d"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${40+i*90}" y="40" width="64" height="80" rx="4" fill="#111"/>`).join('')}
+  ${Array.from({length:38},(_,i)=>`<rect x="${20+i*20}" y="170" width="12" height="26" fill="#d9b34a"/>`).join('')}<rect x="370" y="166" width="22" height="34" fill="#151a26"/>
+  <text x="390" y="-26" font-family="IN" font-weight="900" font-size="54" fill="#fff" text-anchor="middle">DDR4 · 16 ГБ</text></g>
+ <g id="ptag" transform="translate(300 520) rotate(-4)"><rect width="480" height="190" rx="14" fill="#FFC531" stroke="#1d2029" stroke-width="6"/><circle cx="40" cy="95" r="16" fill="#1d2029"/>
+  <text x="270" y="130" font-family="IN" font-weight="900" font-size="116" fill="#1d2029" text-anchor="middle">8 000 ₽</text></g>
+ <g id="bill" transform="translate(240 780)"><rect width="600" height="230" rx="10" fill="#d8735a"/><rect x="16" y="16" width="568" height="198" rx="6" fill="none" stroke="#f4d0c0" stroke-width="5"/><circle cx="460" cy="115" r="70" fill="#c55a42"/>
+  <text x="60" y="150" font-family="IN" font-weight="900" font-size="104" fill="#fff">5 000</text><text x="440" y="140" font-family="IN" font-weight="900" font-size="54" fill="#fff">₽</text>
+  <text x="300" y="-24" font-family="IN" font-weight="900" font-size="40" fill="#e8732e" text-anchor="middle">У МИШИ НА ВЕСЬ КОМП</text></g>`;
+// 2. Комната, подарок
+L.gift=room(`<rect x="20" y="800" width="1040" height="40" rx="6" fill="#8a5a3b"/><rect x="60" y="840" width="30" height="240" fill="#6d462e"/><rect x="990" y="840" width="30" height="240" fill="#6d462e"/>
+ <g id="parents">${P({...DAD,x:900,y:900,s:0.9})}${P({...MOM,x:720,y:910,s:0.85,mood:'ok'})}</g>
+ <g class="breathe">${P({...MISHA,x:420,y:980,s:1.15,seated:1,mood:'__M__',extra:'<g transform="translate(70 -230) rotate(-12)"><rect x="0" y="0" width="120" height="70" rx="6" fill="#d8735a"/><text x="60" y="46" font-family="IN" font-weight="900" font-size="28" fill="#fff" text-anchor="middle">5 000</text></g>'})}</g>
+ <g transform="translate(130 650) rotate(-6)"><rect width="200" height="140" rx="8" fill="#F4F1EA"/><text x="100" y="62" font-family="IN" font-weight="900" font-size="40" fill="#e8732e" text-anchor="middle">С ДР!</text><text x="100" y="108" font-family="IN" font-weight="800" font-size="28" fill="#1d2029" text-anchor="middle">14 лет 🎂</text></g>`);
+// 3. Цель
+L.goal=`<rect width="1080" height="1080" fill="#0d0f14"/>
+ <rect x="40" y="100" width="1000" height="640" rx="20" fill="#22252d"/><rect x="66" y="126" width="948" height="588" rx="4" fill="url(#game)"/>
+ <polygon points="66,714 360,420 360,250 66,126" fill="#a57a48"/><polygon points="1014,714 720,420 720,250 1014,126" fill="#a57a48"/><rect x="360" y="250" width="360" height="170" fill="#d8b47c"/>
+ <rect x="460" y="300" width="160" height="120" fill="#7a5530"/><rect x="200" y="480" width="150" height="130" fill="#8a6238"/><rect x="760" y="500" width="120" height="110" fill="#8a6238"/>
+ <g stroke="#2FD08A" stroke-width="6"><line x1="540" y1="380" x2="540" y2="410"/><line x1="540" y1="450" x2="540" y2="480"/><line x1="490" y1="430" x2="520" y2="430"/><line x1="560" y1="430" x2="590" y2="430"/></g>
+ <rect x="460" y="740" width="160" height="60" fill="#2b2f37"/><rect x="380" y="800" width="320" height="22" rx="10" fill="#2b2f37"/>
+ <g id="target" transform="translate(540 930)"><circle r="120" fill="none" stroke="#2FD08A" stroke-width="12"/><text y="20" font-family="IN" font-weight="900" font-size="78" fill="#2FD08A" text-anchor="middle">60</text><text y="70" font-family="IN" font-weight="900" font-size="30" fill="#2FD08A" text-anchor="middle">FPS</text></g>`;
+// 4. Магазин
+L.shop=`<rect width="1080" height="1080" fill="#101830"/><rect x="0" y="80" width="1080" height="780" fill="#262d3d"/>
+ <rect x="80" y="110" width="920" height="110" rx="10" fill="#14182a" stroke="#3FC8FF" stroke-width="5"/>
+ <text x="540" y="190" font-family="IN" font-weight="900" font-size="68" fill="#3FC8FF" text-anchor="middle" letter-spacing="6">КОМПЬЮТЕРЫ</text>
+ <rect x="80" y="260" width="920" height="520" rx="8" fill="#0c1220"/>
+ <g transform="translate(150 330)"><rect width="260" height="400" rx="14" fill="#1b1f2a" stroke="#a26bff" stroke-width="6"/>${[0,1,2].map(i=>`<circle cx="130" cy="${90+i*110}" r="44" fill="none" stroke="${['#3FC8FF','#e06aa0','#2FD08A'][i]}" stroke-width="10"/>`).join('')}</g>
+ <g id="sp" transform="translate(470 360) rotate(3)"><rect width="460" height="300" rx="14" fill="#FFC531" stroke="#1d2029" stroke-width="6"/>
+  <text x="230" y="70" font-family="IN" font-weight="900" font-size="40" fill="#1d2029" text-anchor="middle">ИГРОВОЙ ПК</text>
+  <text x="230" y="170" font-family="IN" font-weight="900" font-size="88" fill="#FF4B4B" text-anchor="middle">от 30 000 ₽</text>
+  <text x="230" y="240" font-family="IN" font-weight="800" font-size="34" fill="#1d2029" text-anchor="middle">без видеокарты</text></g>
+ <rect y="860" width="1080" height="220" fill="#1a1f2b"/><rect y="860" width="1080" height="14" fill="#3a4152"/>
+ ${P({...MISHA,x:250,y:1050,s:0.95,mood:'__M__'})}
+ <g fill="#fff">${Array.from({length:40},(_, i)=>`<circle id="sn${i}" r="${3+i%4}"/>`).join('')}</g>`;
+// 5. Объявление
+L.ad=`<rect width="1080" height="1080" fill="#1a1530"/><ellipse cx="540" cy="540" rx="560" ry="520" fill="url(#spot)" opacity=".5"/>
+ <g transform="translate(240 40)"><rect width="600" height="1040" rx="60" fill="#0c0d12"/><rect x="24" y="24" width="552" height="1020" rx="42" fill="#f4f5f7"/>
+  <rect x="230" y="40" width="140" height="26" rx="13" fill="#0c0d12"/>
+  <g id="photo"><rect x="54" y="100" width="492" height="360" rx="14" fill="#141826"/><rect x="190" y="130" width="220" height="300" rx="10" fill="#1b1f2a" stroke="#e06aa0" stroke-width="6"/>
+   ${[0,1,2].map(i=>`<circle cx="300" cy="${190+i*90}" r="36" fill="none" stroke="${['#3FC8FF','#e06aa0','#a26bff'][i]}" stroke-width="9"/>`).join('')}</g>
+  <text x="54" y="530" font-family="IN" font-weight="900" font-size="42" fill="#1d2029">Игровой ПК</text>
+  <text x="54" y="584" font-family="IN" font-weight="800" font-size="32" fill="#454a55">GTX 1080 · топ для игр</text>
+  <text x="54" y="664" font-family="IN" font-weight="900" font-size="66" fill="#1d2029">5 000 ₽</text>
+  <g id="bub" transform="translate(54 720)"><rect width="440" height="130" rx="22" fill="#e3e6ec"/><text x="28" y="56" font-family="IN" font-weight="800" font-size="30" fill="#1d2029">Только перевод.</text><text x="28" y="100" font-family="IN" font-weight="800" font-size="30" fill="#1d2029">Предоплата 100%</text></g>
+  <rect x="54" y="900" width="492" height="90" rx="14" fill="#2FD08A"/><text x="300" y="958" font-family="IN" font-weight="900" font-size="34" fill="#fff" text-anchor="middle">Написать</text></g>
+ <g id="lens" transform="translate(760 300)"><circle r="90" fill="#ffffff22" stroke="#FFC531" stroke-width="16"/><line x1="64" y1="64" x2="140" y2="140" stroke="#FFC531" stroke-width="22" stroke-linecap="round"/></g>
+ <g id="flag1" transform="translate(620 470)"><rect width="400" height="76" rx="12" fill="#FF4B4B"/><text x="200" y="50" font-family="IN" font-weight="900" font-size="32" fill="#fff" text-anchor="middle">ФОТО ИЗ ИНТЕРНЕТА</text></g>
+ <g id="xray" transform="translate(294 140)"><rect width="492" height="360" rx="14" fill="#0b2a3a" opacity=".93"/><rect x="120" y="150" width="250" height="60" rx="6" fill="none" stroke="#3FC8FF" stroke-width="5"/><rect x="140" y="165" width="50" height="30" fill="#3FC8FF" opacity=".6"/>
+  <text x="246" y="290" font-family="IN" font-weight="900" font-size="40" fill="#3FC8FF" text-anchor="middle">внутри: в 10× слабее</text></g>`;
+// 6. Склад офисных
+L.ware=`<rect width="1080" height="1080" fill="#20242c"/>
+ ${[0,1,2].map(r=>`<rect x="0" y="${330+r*250}" width="1080" height="16" fill="#555b66"/>`).join('')}
+ ${[0,1,2].map(r=>Array.from({length:7},(_,c)=>tower(20+c*152,(r*250)+70+0,0.78,'#c9ccd2')).join('')).join('')}
+ ${[0,1,2,3,4,5].map(i=>`<line x1="${i*216}" y1="0" x2="${i*216+40}" y2="1080" stroke="#ffffff06" stroke-width="60"/>`).join('')}
+ <g transform="translate(70 40)"><rect width="300" height="64" rx="6" fill="#FF4B4B"/><text x="150" y="44" font-family="IN" font-weight="900" font-size="34" fill="#fff" text-anchor="middle">СПИСАНО · 40 ШТ</text></g>
+ <g id="pick" transform="translate(470 560)">${tower(0,0,1.3,'#e3e6ec')}<rect x="-14" y="-14" width="223" height="418" rx="14" fill="none" stroke="#FFC531" stroke-width="8"/></g>`;
+// 7. Игра на встройке
+L.play=room(`<rect x="20" y="800" width="1040" height="40" rx="6" fill="#8a5a3b"/>
+ <g transform="translate(250 330)"><rect width="580" height="380" rx="14" fill="#22252d"/><rect x="18" y="18" width="544" height="320" fill="url(#game)"/><g id="gframe"></g>
+  <rect x="250" y="380" width="80" height="60" fill="#2b2f37"/><rect x="180" y="440" width="220" height="16" rx="8" fill="#2b2f37"/>
+  <g id="fpsc"><rect x="400" y="30" width="150" height="60" rx="6" fill="#000a"/><text id="fpst" x="475" y="74" font-family="IN" font-weight="900" font-size="38" fill="#FF4B4B" text-anchor="middle">9 FPS</text></g></g>
+ ${tower(870,500,1.0)}
+ <g>${P({...MISHA,x:540,y:1120,s:0.95,seated:1,mood:'__M__'})}</g>`);
+// 8. Вскрытый корпус
+L.psu=`<rect width="1080" height="1080" fill="#151820"/>
+ <rect x="110" y="70" width="860" height="940" rx="18" fill="#2b2f37" stroke="#555b66" stroke-width="8"/>
+ <rect x="170" y="130" width="560" height="640" rx="8" fill="#1f5a3a"/>
+ <rect x="250" y="190" width="180" height="180" rx="8" fill="#9aa0ab"/><rect x="270" y="210" width="140" height="140" rx="6" fill="#6b6f78"/>
+ ${[0,1].map(i=>`<rect x="470" y="${190+i*70}" width="220" height="30" rx="4" fill="#2b2f37"/>`).join('')}
+ <rect id="slot" x="210" y="470" width="480" height="34" rx="4" fill="#111"/><text x="450" y="455" font-family="IN" font-weight="900" font-size="30" fill="#9aa0ab" text-anchor="middle">слот видеокарты — пусто</text>
+ <rect x="210" y="560" width="480" height="24" rx="4" fill="#111"/>
+ <g transform="translate(560 790)"><rect width="370" height="190" rx="10" fill="#6b6f78"/><circle cx="110" cy="95" r="70" fill="#4a4f59"/>${[0,1,2,3].map(i=>`<line x1="${50+i*40}" y1="40" x2="${50+i*40}" y2="150" stroke="#3a3f48" stroke-width="6"/>`).join('')}
+  <g id="psulab" transform="translate(200 30)"><rect width="150" height="130" rx="6" fill="#F4F1EA"/><text x="75" y="80" font-family="IN" font-weight="900" font-size="54" fill="#FF4B4B" text-anchor="middle">240W</text><text x="75" y="114" font-family="IN" font-weight="800" font-size="20" fill="#1d2029" text-anchor="middle">офисный</text></g></g>
+ <path d="M600,790 C560,700 760,700 740,620" stroke="#111" stroke-width="22" fill="none"/>
+ <g id="nopin" transform="translate(240 650)"><rect width="220" height="90" rx="10" fill="none" stroke="#FF4B4B" stroke-width="6" stroke-dasharray="16 10"/><text x="110" y="60" font-family="IN" font-weight="900" font-size="40" fill="#FF4B4B" text-anchor="middle">6-pin ?</text></g>`;
+// 9. Сплит: два пути
+const gpu=(x,y,s,low)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect width="${low?260:400}" height="${low?110:150}" rx="10" fill="#2b2f37"/><circle cx="${low?80:110}" cy="${low?55:75}" r="${low?40:56}" fill="#3a3f48" stroke="#6b6f78" stroke-width="5"/>${low?'':'<circle cx="290" cy="75" r="56" fill="#3a3f48" stroke="#6b6f78" stroke-width="5"/>'}<rect x="20" y="${low?110:150}" width="${low?180:300}" height="16" fill="#d9b34a"/></g>`;
+L.split=`<rect width="540" height="1080" fill="#123326"/><rect x="540" width="540" height="1080" fill="#3a1520"/>
+ <text x="270" y="110" font-family="IN" font-weight="900" font-size="54" fill="#2FD08A" text-anchor="middle">ПУТЬ 1</text>
+ <text x="810" y="110" font-family="IN" font-weight="900" font-size="54" fill="#FF4B4B" text-anchor="middle">ПУТЬ 2</text>
+ <g id="pathA">${gpu(140,250,1.0,1)}<text x="270" y="460" font-family="IN" font-weight="800" font-size="32" fill="#cfe9dc" text-anchor="middle">без доп. питания</text>
+  <text x="270" y="560" font-family="IN" font-weight="900" font-size="64" fill="#2FD08A" text-anchor="middle">≤ 2 000 ₽</text>
+  <text id="fpsq" x="270" y="680" font-family="IN" font-weight="900" font-size="64" fill="#FFC531" text-anchor="middle">60 FPS ?</text></g>
+ <g id="pathB"><g transform="translate(640 210)"><rect width="320" height="170" rx="10" fill="#6b6f78"/><circle cx="100" cy="85" r="60" fill="#4a4f59"/><text x="240" y="100" font-family="IN" font-weight="900" font-size="34" fill="#fff" text-anchor="middle">БП</text></g>
+  <text x="810" y="440" font-family="IN" font-weight="900" font-size="70" fill="#fff" text-anchor="middle">+</text>${gpu(620,470,0.95,0)}
+  <text id="overB" x="810" y="760" font-family="IN" font-weight="900" font-size="64" fill="#FF4B4B" text-anchor="middle">&gt; 2 000 ₽</text></g>
+ <g id="sell" transform="translate(650 820) rotate(-6)"><rect width="320" height="80" rx="10" fill="#FFC531"/><text x="160" y="54" font-family="IN" font-weight="900" font-size="36" fill="#1d2029" text-anchor="middle">ПРОДАТЬ ЧТО-ТО?</text></g>
+ <rect x="536" y="0" width="8" height="1080" fill="#13151b"/>`;
+// 10. Чек-лист
+L.check=`<rect width="1080" height="1080" fill="#5a3b28"/><rect width="1080" height="1080" fill="url(#grid)"/>
+ <g transform="translate(180 60) rotate(-2)"><rect width="720" height="960" rx="18" fill="#F4F1EA"/><rect x="250" y="-24" width="220" height="70" rx="12" fill="#6b6f78"/>
+  <text x="360" y="130" font-family="IN" font-weight="900" font-size="46" fill="#1d2029" text-anchor="middle">ПРОВЕРКА СИСТЕМНИКА</text>
+  <text x="360" y="186" font-family="IN" font-weight="900" font-size="40" fill="#e8732e" text-anchor="middle">за 5 минут у продавца</text>
+  ${['Процессор и память','Диск: здоровье','BIOS: пароль?','Нагрузка 10 мин','Блок питания'].map((t,i)=>`<g id="ck${i}" transform="translate(60 ${260+i*120})"><rect width="54" height="54" rx="8" fill="none" stroke="#1d2029" stroke-width="6"/><path id="ckm${i}" d="M10,28 l14,14 l24,-30" stroke="#2fa38c" stroke-width="9" fill="none" stroke-linecap="round" opacity="0"/><text x="84" y="42" font-family="IN" font-weight="900" font-size="40" fill="#1d2029">${t}</text><rect x="84" y="62" width="${380-i*30}" height="14" rx="7" fill="#d9d3c4"/></g>`).join('')}
+  <g id="toprof" transform="translate(110 860)"><rect width="500" height="80" rx="40" fill="#1d2029"/><text x="250" y="53" font-family="IN" font-weight="900" font-size="36" fill="#FFC531" text-anchor="middle">→ ССЫЛКА В ПРОФИЛЕ</text></g></g>`;
+// 11. Голосование
+L.vote=room(`<rect x="20" y="800" width="1040" height="40" rx="6" fill="#8a5a3b"/>${tower(780,500,1.0)}
+ <g class="breathe">${P({...MISHA,x:450,y:980,s:1.1,seated:1,mood:'ok'})}</g>
+ <g id="qm" transform="translate(560 420)"><text font-family="IN" font-weight="900" font-size="200" fill="#FFC531">?</text></g>`);
+// 12. Тизер
+L.tease=`<rect width="1080" height="1080" fill="#07080c"/>
+ <ellipse id="lk" cx="540" cy="560" rx="460" ry="420" fill="url(#leak)" opacity=".35"/>
+ <path d="M290,950 C260,600 300,250 360,200 C450,140 630,140 720,200 C780,250 820,600 790,950z" fill="#2b2f3a"/>
+ <path d="M360,200 C420,400 400,700 380,950" stroke="#1d2029" stroke-width="10" fill="none"/><path d="M720,200 C660,420 690,700 700,950" stroke="#1d2029" stroke-width="10" fill="none"/>
+ <g id="rgb">${[0,1,2,3].map(i=>`<rect x="${470+i*20}" y="${300+i*150}" width="${140-i*20}" height="16" rx="8" fill="${['#3FC8FF','#a26bff','#e06aa0','#2FD08A'][i]}"/>`).join('')}</g>
+ <text id="x3" x="540" y="640" font-family="IN" font-weight="900" font-size="220" fill="#fff" text-anchor="middle" opacity=".92">×3</text>`;
+// 13. Финал
+L.fin=room(`<rect x="20" y="800" width="1040" height="40" rx="6" fill="#8a5a3b"/>${tower(760,500,1.0)}
+ <g class="breathe">${P({...MISHA,x:420,y:980,s:1.1,seated:1,mood:'ok'})}</g>`);
+
+const LOCS=[['price',0,5.85,'cut'],['gift',5.85,11.95,'slide'],['goal',11.95,15.15,'zoom'],['shop',15.15,20.8,'slide'],['ad',20.8,34.5,'whip'],
+ ['ware',34.5,45.4,'slide'],['play',45.4,52.55,'zoom'],['psu',52.55,59.05,'whip'],['split',59.05,70.85,'slide'],['check',70.85,74.5,'zoom'],
+ ['vote',74.5,79.7,'slide'],['tease',79.7,84.8,'zoom'],['fin',84.8,99,'slide']];
+const stage=$('stage');
+LOCS.forEach(([k])=>{ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 1080 1080'); s.setAttribute('class','loc'); s.id='L_'+k;
+  s.innerHTML=DEFS+`<g class="cam">${L[k].replace(/__M__/g,'ok')}</g>`; stage.appendChild(s); });
+const Q=(k,sel)=>$('L_'+k).querySelector(sel);
+let lastMood={};
+function moodSet(k,m){ if(lastMood[k]===m) return; lastMood[k]=m; Q(k,'.cam').innerHTML=L[k].replace(/__M__/g,m); }
+function subs2(t){
+  let gi=-1; GROUPS.forEach((g,i)=>{ if(t>=g[0].s-0.08) gi=i; });
+  const S=$('subs'); if(gi<0){S.innerHTML='';return;}
+  const g=GROUPS[gi], last=g[g.length-1], next=GROUPS[gi+1];
+  const vis = t < (next? next[0].s-0.08 : last.e+0.8);
+  S.innerHTML = vis? g.map(w=>{ let x=w.w, c=''; if(x[0]==='*'){c='k';x=x.slice(1);} else if(x[0]==='!'){c='r';x=x.slice(1);}
+    x=x.replace(/[«»]/g,'').replace(/[.,:?!]+$/,'').replace(/~/g,' ');
+    const on=t>=w.s-0.04; const sc= on && t<w.s+0.14 ? 1.07:1;
+    return `<span class="w ${c} ${on?'on':''}" style="transform:scale(${sc})">${x}</span>`; }).join(' '):'';
+}
+function stamp(el,t,a,b,rot=-5){ if(t<a||t>=b){el.style.visibility='hidden';return;} el.style.visibility='visible';
+  const v=lin(t,a,a+0.16); const s=2.3-1.3*eo(v); el.style.opacity=Math.min(v*3,1)*(1-lin(t,b-0.2,b)); el.style.transform=`rotate(${rot}deg) scale(${s})`; }
+function tag(el,t,a,b,dy=20){ pop(el,t,a,{dy}); if(t>=b-0.2) el.style.opacity=cl(1-lin(t,b-0.2,b)); if(t>=b) el.style.visibility='hidden'; }
+function ga(k,id,attr){ return Q(k,'#'+id); }
+function setT(el,tr){ if(el) el.setAttribute('transform',tr); }
+function popSvg(el,t,a,base,{from=.4}={}){ if(!el) return; const v=eb(lin(t,a,a+0.35)); el.setAttribute('opacity',cl(v)); el.setAttribute('transform',`${base} scale(${from+(1-from)*v})`); }
+const SHAKES=[0.08,3.16,10.84,18.4,33.61,43.23,50.3,58.78,68.87];
+function frame(t){
+  // ---- локации ----
+  const TR=0.28;
+  LOCS.forEach(([k,a,b,tp],i)=>{ const el=$('L_'+k);
+    if(t<a || t>=b+TR){ el.style.visibility='hidden'; return; }
+    el.style.visibility='visible'; el.style.zIndex = t<b?2:1;
+    let tr='';
+    if(t<a+TR && i>0){ const p=eo(lin(t,a,a+TR));
+      if(tp==='slide') tr=`translateX(${1080*(1-p)}px)`;
+      else if(tp==='whip') tr=`translateY(${-1080*(1-p)}px)`;
+      else if(tp==='zoom') { el.style.opacity=p; tr=`scale(${1.6-0.6*p})`; }
+      else tr='';
+    } else el.style.opacity=1;
+    if(t>=b){ const p=eo(lin(t,b,b+TR)); tr = `scale(${1-0.08*p})`; el.style.filter=`brightness(${1-0.5*p})`; } else el.style.filter='none';
+    let sh=0; SHAKES.forEach(s=>{ if(t>=s&&t<s+0.3) sh=Math.sin(t*95)*14*(1-lin(t,s,s+0.3)); });
+    el.style.transform=tr+` translate(${sh}px,${sh*0.5}px)`;
+    const z = 1+0.07*lin(t,a,b);
+    Q(k,'.cam').setAttribute('transform',`translate(540 540) scale(${z}) translate(-540 -540)`);
+  });
+  // вспышка на «ударах»
+  let fw=0; [33.61,58.78].forEach(s=>{ if(t>=s&&t<s+0.25) fw=0.5*(1-lin(t,s,s+0.25)); }); $('flashw').style.opacity=fw;
+  // настроение
+  moodSet('gift', t>=10.84?'sad':(t>=7.8?'wow':'ok'));
+  moodSet('shop', t>=17.36?'sad':'ok');
+  moodSet('play', t>=48.38?'sad':'ok');
+  document.querySelectorAll('.breathe').forEach(g=>g.setAttribute('transform',`translate(0 ${Math.sin(t*2.1)*3})`));
+  // 1 цены
+  popSvg(ga('price','ram'),t,0.3,'translate(150 260)',{from:.7});
+  const pt=ga('price','ptag'); if(pt){ const v=eb(lin(t,3.0,3.35)); pt.setAttribute('opacity',cl(v)); pt.setAttribute('transform',`translate(300 520) rotate(-4) scale(${0.5+0.5*v})`); }
+  const bl=ga('price','bill'); if(bl){ const v=eo(lin(t,4.6,5.0)); bl.setAttribute('opacity',v); bl.setAttribute('transform',`translate(${240} ${780+200*(1-v)})`); }
+  stamp($('st26'),t,0.08,2.9,8);
+  // 2 подарок
+  tag($('tgM'),t,6.24,10.6);
+  const par=ga('gift','parents'); if(par){ const v=eo(lin(t,7.8,8.2)); par.setAttribute('opacity',v); par.setAttribute('transform',`translate(${200*(1-v)} 0)`); }
+  stamp($('stNo'),t,10.84,11.95,-4);
+  // 3 цель
+  const tg=ga('goal','target'); if(tg){ const v=eb(lin(t,13.6,13.95)); tg.setAttribute('transform',`translate(540 930) scale(${0.3+0.7*v})`); tg.setAttribute('opacity',cl(v)); }
+  // 4 магазин
+  const sp=ga('shop','sp'); if(sp){ const v=eb(lin(t,16.6,16.95)); sp.setAttribute('transform',`translate(470 360) rotate(3) scale(${0.5+0.5*v})`); sp.setAttribute('opacity',cl(v)); }
+  for(let i=0;i<40;i++){ const n=Q('shop','#sn'+i); if(!n) break; n.setAttribute('cx',(i*97)%1080+Math.sin(t+i)*20); n.setAttribute('cy',((i*53)+t*(60+i%5*20))%900); n.setAttribute('opacity',.7); }
+  stamp($('stNV'),t,18.4,20.8,-5);
+  tag($('tgR'),t,20.0,20.8);
+  // 5 объявление
+  const ph=ga('ad','photo');
+  const ln=ga('ad','lens'); if(ln){ const v=eo(lin(t,26.25,26.7)); ln.setAttribute('opacity',v*(t<30.6?1:1-lin(t,30.6,30.8))); ln.setAttribute('transform',`translate(${760-220*v+Math.sin(t*3)*20} ${300+Math.cos(t*3)*14})`); }
+  popSvg(ga('ad','flag1'),t,27.85,'translate(620 470)',{from:.3});
+  const bub=ga('ad','bub'); if(bub){ const v=eb(lin(t,28.89,29.2)); bub.setAttribute('opacity',cl(v)); bub.setAttribute('transform',`translate(54 720) scale(${0.6+0.4*v})`); bub.querySelector('rect').setAttribute('fill', t>=29.81?'#FF4B4B':'#e3e6ec'); bub.querySelectorAll('text').forEach(x=>x.setAttribute('fill',t>=29.81?'#fff':'#1d2029')); }
+  const xr=ga('ad','xray'); if(xr){ const v=lin(t,30.69,31.0); xr.setAttribute('opacity',v); xr.setAttribute('transform',`translate(294 ${140+20*(1-v)})`); }
+  stamp($('stScam'),t,33.61,34.5,-8);
+  // 6 склад
+  const pk=ga('ware','pick'); if(pk){ const v=eb(lin(t,35.45,35.8)); pk.setAttribute('transform',`translate(${470} ${560-60*v}) scale(${1+0.06*v})`); }
+  tag($('tgSpec'),t,40.39,45.4); tag($('tgPrice'),t,42.27,45.4);
+  // 7 игра
+  const step=Math.floor(t*9)/9; const gf=ga('play','gframe');
+  if(gf){ gf.innerHTML=`<rect x="${120+((step*37)%60)}" y="140" width="110" height="110" fill="#7a5530"/><rect x="${330-((step*23)%50)}" y="170" width="90" height="90" fill="#8a6238"/>`; }
+  const ft=ga('play','fpst'); if(ft){ ft.textContent = (t<48.38? '— FPS' : (Math.floor(t*4)%3===0?'9':Math.floor(t*4)%3===1?'11':'10')+' FPS'); }
+  stamp($('stPlay'),t,50.3,52.55,-4);
+  tag($('tgGPU'),t,51.3,52.55);
+  // 8 БП
+  popSvg(ga('psu','psulab'),t,55.9,'translate(200 30)',{from:.3});
+  const np=ga('psu','nopin'); if(np) np.setAttribute('opacity', t>=57.46? 0.6+0.4*Math.sin(t*10):0);
+  const sl=ga('psu','slot'); if(sl) sl.setAttribute('stroke', t>=53.5&&t<55.5?'#FFC531':'none'), sl.setAttribute('stroke-width',6);
+  stamp($('stPow'),t,58.78,59.4,-5);
+  // 9 сплит
+  const pa=ga('split','pathA'); if(pa){ const v=eo(lin(t,60.35,60.7)); pa.setAttribute('opacity',v); pa.setAttribute('transform',`translate(${-200*(1-v)} 0)`); }
+  const pb=ga('split','pathB'); if(pb){ const v=eo(lin(t,65.47,65.8)); pb.setAttribute('opacity',v); pb.setAttribute('transform',`translate(${200*(1-v)} 0)`); }
+  const fq=ga('split','fpsq'); if(fq) fq.setAttribute('opacity', t>=63.79? 1:0);
+  const sell=ga('split','sell'); popSvg(sell,t,70.2,'translate(650 820) rotate(-6)',{from:.3});
+  // 10 чек-лист
+  for(let i=0;i<5;i++){ const m=ga('check','ckm'+i); if(m) m.setAttribute('opacity', t>=71.3+i*0.28?1:0); }
+  popSvg(ga('check','toprof'),t,73.31,'translate(110 860)',{from:.5});
+  // 11 голосование
+  pop($('ch1'),t,74.55,{from:.5,dx:-200}); pop($('ch2'),t,75.75,{from:.5,dx:200}); pop($('ili'),t,75.47,{from:.2});
+  ['ch1','ch2','ili'].forEach(id=>{ if(t>=79.7){ $(id).style.opacity=cl(1-lin(t,79.7,79.95)); if(t>=79.95) $(id).style.visibility='hidden'; } });
+  const hl1=t>=74.55&&t<75.47, hl2=t>=75.75&&t<76.59;
+  $('ch1').style.boxShadow=hl1?'0 0 60px rgba(47,208,138,.7)':'none'; $('ch2').style.boxShadow=hl2?'0 0 60px rgba(255,75,75,.7)':'none';
+  pop($('cta1'),t,76.59,{dy:30,from:.8}); if(t>=79.5){ $('cta1').style.opacity=cl(1-lin(t,79.5,79.7)); if(t>=79.7) $('cta1').style.visibility='hidden'; }
+  // 12 тизер
+  const lk=ga('tease','lk'); if(lk) lk.setAttribute('opacity', 0.25+0.2*Math.sin(t*5));
+  const x3=ga('tease','x3'); if(x3){ const v=eb(lin(t,81.95,82.3)); x3.setAttribute('opacity',cl(v)*0.92); x3.setAttribute('transform',`translate(540 600) scale(${0.3+0.7*v}) translate(-540 -600)`); }
+  const rg=ga('tease','rgb'); if(rg) rg.setAttribute('opacity',0.5+0.5*Math.abs(Math.sin(t*4)));
+  tag($('tgX3'),t,82.55,84.8);
+  // 13 финал
+  pop($('cta2'),t,84.87,{dy:40,from:.8});
+  $('subbtn').style.transform=`scale(${1+0.05*Math.sin(t*6)*(t>85.3?1:0)})`;
+  // ---- HUD ----
+  ['h1','h2','h3'].forEach((id,i)=>pop($(id),t,0.05+i*0.1,{from:.6,dy:-40}));
+  $('h1v').textContent = t>=45.4? '20 ДНЕЙ':'21 ДЕНЬ';
+  const fps = t>=48.38? '10 / 60':'— / 60'; $('h2v').textContent=fps; $('h2').style.color = t>=48.38?'#FF4B4B':''; $('h2').style.borderColor = t>=48.38?'#FF4B4B':'';
+  let bud=5000; if(t>=43.23) bud=Math.round(5000-3000*eo(lin(t,43.23,43.9)));
+  $('h3v').textContent=bud.toLocaleString('ru-RU').replace(/ /g,' ')+' ₽';
+  if(t>=68.87&&t<70.85){ $('h3v').textContent='−? ₽'; $('h3').style.color='#FF4B4B'; $('h3').style.borderColor='#FF4B4B'; } else { $('h3').style.color=''; $('h3').style.borderColor=''; }
+  const pulse=(a)=>1+0.12*Math.sin(lin(t,a,a+0.35)*Math.PI);
+  $('h3').style.transform+=` scale(${pulse(3.16)*pulse(9.52)*pulse(43.23)*pulse(68.87)})`;
+  $('h2').style.transform+=` scale(${pulse(13.6)*pulse(48.38)})`;
+  $('h1').style.transform+=` scale(${pulse(45.4)})`;
+  const fl=$('fl'); fl.style.opacity=(t>=43.23)? lin(t,43.23,43.4)*(1-lin(t,44.3,44.8)):0; fl.style.transform=`translateY(${40*lin(t,43.23,44.8)}px)`;
+  subs2(t);
+}
+window.frame=frame;
+</script></body></html>
