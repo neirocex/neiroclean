@@ -1,0 +1,188 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:IN;src:url('InterDisplay-Bold.otf');font-weight:700}
+@font-face{font-family:IN;src:url('InterDisplay-ExtraBold.otf');font-weight:800}
+@font-face{font-family:IN;src:url('InterDisplay-Black.otf');font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#14161d;font-family:IN;color:#fff}
+.abs{position:absolute}
+:root{--lime:#C6FF3D;--red:#FF4B4B}
+#stage{left:0;top:300px;width:1080px;height:1140px;overflow:hidden;z-index:0}
+.loc{position:absolute;left:0;top:0;width:1080px;height:1140px;visibility:hidden}
+#vig{left:0;top:300px;width:1080px;height:1140px;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.45) 100%)}
+#grain{left:0;top:300px;width:1080px;height:1140px;opacity:.07;mix-blend-mode:overlay}
+#flashw{left:0;top:300px;width:1080px;height:1140px;background:#fff;opacity:0}
+#fadeT{left:0;right:0;top:300px;height:110px;background:linear-gradient(#14161d,transparent)}
+#fadeB{left:0;right:0;top:1310px;height:130px;background:linear-gradient(transparent,#14161d)}
+#hud{left:250px;width:580px;top:140px;height:130px;border:5px solid var(--red);border-radius:22px;background:rgba(14,16,24,.94);text-align:center;padding-top:14px;color:var(--red)}
+#hud .l{font-size:26px;font-weight:800;color:#9aa3b5;letter-spacing:2px}
+#hud .v{font-size:72px;font-weight:900;line-height:1;margin-top:4px;letter-spacing:-2px}
+#hook{left:70px;right:70px;top:560px;z-index:5;background:rgba(10,12,20,.95);border:7px solid #C6FF3D;border-radius:30px;padding:40px 36px;text-align:center;box-shadow:0 0 80px rgba(198,255,61,.35),0 30px 80px rgba(0,0,0,.7)}
+#hook .a{font-size:74px;font-weight:900;line-height:1.05;letter-spacing:-1px;color:#fff}
+#hook .b{font-size:74px;font-weight:900;line-height:1.05;letter-spacing:-1px;color:#FF4B4B;margin-top:10px}
+#hook .n{display:inline-block;margin-top:26px;font-size:130px;font-weight:900;color:#FF4B4B;letter-spacing:-3px;line-height:1;text-shadow:0 0 40px rgba(255,75,75,.6)}
+.stamp{font-size:80px;font-weight:900;padding:8px 34px;border:8px solid;border-radius:14px;background:rgba(14,16,24,.92);white-space:nowrap}
+#fl{left:640px;top:280px;font-size:54px;font-weight:900;color:var(--red);text-shadow:0 0 24px rgba(255,75,75,.7)}
+#fin{left:0;right:0;top:1130px;text-align:center}
+#fin .b{display:inline-block;font-size:64px;font-weight:900;color:#0b0e18;background:var(--lime);padding:22px 44px;border-radius:16px;box-shadow:0 0 60px rgba(198,255,61,.55)}
+#subs{left:50px;right:50px;top:1500px;text-align:center;font-size:74px;font-weight:900;line-height:1.12;text-transform:uppercase;letter-spacing:-1px;text-shadow:0 5px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.8)}
+#subs .w{display:inline-block;margin:0 10px;color:#5a6276}
+#subs .w.on{color:#fff}
+#subs .w.k.on{color:#FFC531;text-shadow:0 0 30px rgba(255,197,49,.55),0 5px 0 rgba(0,0,0,.6)}
+#subs .w.r.on{color:var(--red);text-shadow:0 0 30px rgba(255,75,75,.55),0 5px 0 rgba(0,0,0,.6)}
+</style></head><body>
+<div id="stage" class="abs"></div>
+<svg id="grain" class="abs" viewBox="0 0 1080 1140"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1080" height="1140" filter="url(#nz)"/></svg>
+<div id="vig" class="abs"></div><div id="flashw" class="abs"></div>
+<div id="fadeT" class="abs"></div><div id="fadeB" class="abs"></div>
+<div id="hud" class="abs"><div class="l">СКОРОСТЬ ИНТЕРНЕТА</div><div class="v" id="hv">500 Мбит</div></div>
+<div id="fl" class="abs">−80</div>
+<div id="stQ" class="abs stamp" style="left:300px;top:1150px;border-color:var(--red);color:var(--red)">СОСЕД</div>
+<div id="stN" class="abs stamp" style="left:200px;top:1150px;border-color:#FFC531;color:#FFC531">ПАРОЛЬ 12345678</div>
+<div id="fin" class="abs"><div class="b">ПРОВЕРЬ В ПРОФИЛЕ</div></div>
+<div id="hook" class="abs"><div class="a">ТАРИФ — 500 МБИТ,</div><div class="b">А ТЕСТ — 60</div><div class="n" style="font-size:66px;letter-spacing:-1px">НА WI-FI 9 УСТРОЙСТВ</div></div>
+<div id="subs" class="abs"></div>
+<script>
+const WORDS = __WORDS__;
+/*__COMMON__*/
+const DEFS=`<defs>
+ <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1f4a"/><stop offset=".6" stop-color="#4a2f6a"/><stop offset="1" stop-color="#c26a5a"/></linearGradient>
+ <linearGradient id="wallA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3550"/><stop offset="1" stop-color="#252a40"/></linearGradient>
+ <linearGradient id="wallB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d2f45"/><stop offset="1" stop-color="#2e2336"/></linearGradient>
+ <linearGradient id="floorW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4a36"/><stop offset="1" stop-color="#4a3326"/></linearGradient>
+ <radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="wifiG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5fe0ff" stop-opacity=".65"/><stop offset="1" stop-color="#5fe0ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="redg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff4b4b" stop-opacity=".6"/><stop offset="1" stop-color="#ff4b4b" stop-opacity="0"/></radialGradient>
+ <pattern id="brickW" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#5a3a34"/><rect x="2" y="2" width="76" height="17" rx="2" fill="#6e463e"/><rect x="-38" y="22" width="76" height="16" rx="2" fill="#684239"/><rect x="42" y="22" width="76" height="16" rx="2" fill="#734a40"/></pattern>
+ <filter id="sh"><feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#000" flood-opacity=".45"/></filter>
+</defs>`;
+const router=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="170" fill="url(#wifiG)" class="rg"/><rect x="-90" y="-26" width="180" height="56" rx="14" fill="#e9edf3" filter="url(#sh)"/><rect x="-70" y="-90" width="10" height="70" rx="5" fill="#cfd5df"/><rect x="60" y="-90" width="10" height="70" rx="5" fill="#cfd5df"/>${[0,1,2,3].map(i=>`<circle cx="${-50+i*30}" cy="2" r="6" fill="#2FD08A" class="led"/>`).join('')}</g>`;
+const dev={
+ phone:(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-26" y="-48" width="52" height="96" rx="10" fill="#15171e"/><rect x="-21" y="-41" width="42" height="80" rx="6" fill="#5fe0ff" class="scr"/></g>`,
+ tv:(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-130" y="-80" width="260" height="150" rx="8" fill="#0e1018"/><rect x="-120" y="-70" width="240" height="130" rx="4" fill="#3a6ad6" class="scr"/><rect x="-10" y="70" width="20" height="30" fill="#0e1018"/><rect x="-60" y="96" width="120" height="10" rx="5" fill="#0e1018"/></g>`,
+ console:(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-70" y="-22" width="140" height="44" rx="10" fill="#e9edf3"/><rect x="-50" y="-4" width="40" height="8" rx="4" fill="#9aa3b5"/><circle cx="40" cy="0" r="7" fill="#5fe0ff" class="scr"/></g>`,
+ spk:(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-34" y="-60" width="68" height="120" rx="30" fill="#2a2f3a"/><ellipse cx="0" cy="-48" rx="22" ry="6" fill="#5fe0ff" class="scr"/></g>`};
+const L={};
+// 1. тест скорости
+L.speed=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="#0e1124"/><circle cx="540" cy="560" r="520" fill="url(#wifiG)" opacity=".25"/></g>
+ <g class="L1"><g transform="translate(540 560)"><path d="M-330,120 A340,340 0 1 1 330,120" fill="none" stroke="#262c48" stroke-width="54" stroke-linecap="round"/>
+   <path id="arc" d="M-330,120 A340,340 0 1 1 330,120" fill="none" stroke="#2FD08A" stroke-width="54" stroke-linecap="round" stroke-dasharray="1700" stroke-dashoffset="0"/>
+   <line id="needle" x1="0" y1="0" x2="0" y2="-280" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle r="34" fill="#fff"/>
+   <text id="spd" y="210" font-family="IN" font-weight="900" font-size="150" fill="#fff" text-anchor="middle">500</text><text y="270" font-family="IN" font-weight="800" font-size="44" fill="#8d98b5" text-anchor="middle">Мбит/с</text></g>
+  <g id="isp" transform="translate(540 1010)" opacity="0"><rect x="-260" y="-44" width="520" height="88" rx="44" fill="#1d2238" stroke="#8d98b5" stroke-width="4"/><text y="16" font-family="IN" font-weight="900" font-size="38" fill="#c9d3ef" text-anchor="middle">провайдер не виноват?</text></g></g>
+ <g class="L2"></g>`;
+// 2. квартира: устройства по очереди
+L.flat=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#wallA)"/>
+  <rect x="680" y="120" width="320" height="380" fill="url(#dusk)"/><rect x="668" y="108" width="344" height="404" fill="none" stroke="#1a1d2c" stroke-width="22"/><line x1="840" y1="120" x2="840" y2="500" stroke="#1a1d2c" stroke-width="12"/>
+  <g fill="#ffcf6b" opacity=".7"><rect x="720" y="380" width="14" height="18"/><rect x="760" y="330" width="14" height="18"/><rect x="900" y="360" width="14" height="18"/><rect x="950" y="420" width="14" height="18"/></g>
+  <circle cx="200" cy="200" r="300" fill="url(#lamp)"/></g>
+ <g class="L1"><rect x="-120" y="860" width="1320" height="300" fill="url(#floorW)"/>
+  <rect x="70" y="600" width="520" height="30" rx="6" fill="#7a5638"/><rect x="90" y="630" width="20" height="230" fill="#5a3e2a"/><rect x="550" y="630" width="20" height="230" fill="#5a3e2a"/>
+  <rect x="380" y="420" width="320" height="20" rx="6" fill="#7a5638"/>
+  <g id="lines" fill="none" stroke-width="7" stroke-dasharray="14 12" stroke-linecap="round"></g>
+  ${router(540,380,1)}
+  <g id="d1" opacity="0">${dev.phone(170,550)}</g><g id="d2" opacity="0">${dev.tv(330,500)}</g><g id="d3" opacity="0">${dev.console(330,585)}</g><g id="d4" opacity="0">${dev.spk(880,800)}</g>
+  <g id="d5" opacity="0">${dev.phone(460,770)}</g></g>
+ <g class="L2"><path d="M-80,1140 C-30,980 120,960 170,1140z" fill="#14172a"/></g>`;
+// 3. дом в разрезе: сосед
+L.house=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#dusk)"/><circle cx="900" cy="160" r="40" fill="#ffe9c4"/></g>
+ <g class="L1"><rect x="40" y="140" width="1000" height="900" fill="url(#brickW)"/>
+  <rect x="80" y="200" width="440" height="380" fill="url(#wallA)"/><rect x="560" y="200" width="440" height="380" fill="url(#wallB)"/>
+  <rect x="80" y="620" width="440" height="380" fill="url(#wallB)"/><rect x="560" y="620" width="440" height="380" fill="url(#wallA)"/>
+  ${[[300,250],[780,250],[300,670],[780,670]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="160" fill="url(#lamp)" opacity=".6"/>`).join('')}
+  ${router(300,520,0.8)}
+  <g transform="translate(250 560)">${dev.tv(0,-120)}</g>
+  <g id="nb"><g transform="translate(800 470)"><rect x="-110" y="-10" width="220" height="16" rx="6" fill="#5a3e2a"/><rect x="-80" y="-120" width="160" height="110" rx="8" fill="#15171e"/><rect x="-70" y="-110" width="140" height="90" rx="4" fill="#5fe0ff"/>
+   <rect id="dl" x="-60" y="-50" width="0" height="16" rx="8" fill="#FF4B4B"/><text x="0" y="-70" font-family="IN" font-weight="900" font-size="22" fill="#15171e" text-anchor="middle">загрузка…</text></g>
+   <g transform="translate(860 560)"><circle r="40" fill="#e8c4a0"/><path d="M-40,-6 q40,-56 80,0 q-40,-24 -80,0z" fill="#2b1d16"/><rect x="-50" y="36" width="100" height="120" rx="30" fill="#4a6a9c"/></g></g>
+  <path id="steal" d="M380,500 C470,420 600,420 720,430" fill="none" stroke="#FF4B4B" stroke-width="10" stroke-dasharray="20 14" opacity="0"/>
+  <g id="pwd" transform="translate(540 820)" opacity="0"><rect x="-260" y="-60" width="520" height="120" rx="20" fill="#f7f8fb" filter="url(#sh)"/><text id="pwdt" x="0" y="20" font-family="IN" font-weight="900" font-size="52" fill="#1d2029" text-anchor="middle">••••••••</text></g></g>
+ <g class="L2"></g>`;
+// 4. админка роутера
+const rows=[['Мой телефон','#2FD08A'],['Телевизор','#2FD08A'],['Приставка','#2FD08A'],['Колонка','#2FD08A'],['Телефон мамы','#2FD08A'],['Ноутбук','#2FD08A'],['Планшет','#2FD08A'],['Часы','#2FD08A'],['Unknown','#FF4B4B']];
+L.admin=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="#e6ebf2"/></g>
+ <g class="L1"><g transform="translate(120 60)" filter="url(#sh)"><rect width="840" height="1000" rx="24" fill="#fff"/><rect width="840" height="90" rx="24" fill="#1d2238"/><rect y="60" width="840" height="30" fill="#1d2238"/>
+  <text x="40" y="60" font-family="IN" font-weight="900" font-size="36" fill="#fff">192.168.0.1 · Клиенты</text>
+  ${rows.map(([n,c],i)=>`<g class="row" data-i="${i}"><rect class="rb" x="30" y="${120+i*96}" width="780" height="80" rx="14" fill="${c==='#FF4B4B'?'#ffe3e3':'#f3f5f9'}"/><circle cx="80" cy="${160+i*96}" r="14" fill="${c}"/><text x="120" y="${172+i*96}" font-family="IN" font-weight="800" font-size="34" fill="${c==='#FF4B4B'?'#c22':'#2a2f3a'}">${n}</text><text x="780" y="${172+i*96}" font-family="IN" font-weight="800" font-size="24" fill="#8d98b5" text-anchor="end">${c==='#FF4B4B'?'??:??:??':'подключён'}</text></g>`).join('')}</g></g>
+ <g class="L2"></g>`;
+// 5. финал
+L.lock=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="#0e1124"/><circle cx="540" cy="520" r="520" fill="url(#wifiG)" opacity=".25"/></g>
+ <g class="L1">${router(540,500,1.6)}<g id="cut"><path d="M700,460 C820,380 920,420 980,300" fill="none" stroke="#FF4B4B" stroke-width="12" stroke-dasharray="22 14"/><circle cx="980" cy="300" r="40" fill="#FF4B4B"/><text x="980" y="314" font-family="IN" font-weight="900" font-size="40" fill="#fff" text-anchor="middle">?</text></g>
+  <g id="scis" transform="translate(830 400)" opacity="0"><circle cx="-20" cy="-20" r="20" fill="none" stroke="#C6FF3D" stroke-width="10"/><circle cx="-20" cy="24" r="20" fill="none" stroke="#C6FF3D" stroke-width="10"/><line x1="-4" y1="-10" x2="60" y2="20" stroke="#C6FF3D" stroke-width="10"/><line x1="-4" y1="14" x2="60" y2="-16" stroke="#C6FF3D" stroke-width="10"/></g>
+  <g id="padl" transform="translate(540 760)"><rect x="-80" y="-18" width="160" height="134" rx="20" fill="#FFC531"/><path d="M-50,-18 v-36 a50,50 0 0 1 100,0 v36" fill="none" stroke="#FFC531" stroke-width="24"/><circle cy="48" r="16" fill="#0e1124"/></g></g>
+ <g class="L2"></g>`;
+const LOCS=[['speed',0,5.55,'cut'],['flat',5.55,13.7,'slide'],['house',13.7,19.4,'whip'],['admin',19.4,23.4,'zoom'],['lock',23.4,99,'slide']];
+const stage=$('stage');
+LOCS.forEach(([k])=>{ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 1080 1140'); s.setAttribute('class','loc'); s.id='L_'+k; s.innerHTML=DEFS+`<g class="cam">${L[k]}</g>`; stage.appendChild(s); });
+const Q=(k,sel)=>$('L_'+k).querySelector(sel), QA=(k,sel)=>$('L_'+k).querySelectorAll(sel);
+// линии от устройств к роутеру
+(()=>{ const pts=[[170,550],[330,500],[330,585],[880,800],[460,770]]; Q('flat','#lines').innerHTML=pts.map(([x,y],i)=>`<path id="ln${i}" d="M${x},${y} Q${(x+540)/2},${Math.min(y,380)-120} 540,380" stroke="#5fe0ff" opacity="0"/>`).join(''); })();
+function subs2(t){
+  let gi=-1; GROUPS.forEach((g,i)=>{ if(t>=g[0].s-0.08) gi=i; });
+  const S=$('subs'); if(gi<0){S.innerHTML='';return;}
+  const g=GROUPS[gi], last=g[g.length-1], next=GROUPS[gi+1];
+  const vis = t < (next? next[0].s-0.08 : last.e+0.8);
+  S.innerHTML = vis? g.map(w=>{ let x=w.w, c=''; if(x[0]==='*'){c='k';x=x.slice(1);} else if(x[0]==='!'){c='r';x=x.slice(1);}
+    x=x.replace(/[«»]/g,'').replace(/[.,:?!]+$/,'').replace(/~/g,' ');
+    const on=t>=w.s-0.04; const sc= on && t<w.s+0.14 ? 1.07:1;
+    return `<span class="w ${c} ${on?'on':''}" style="transform:scale(${sc})">${x}</span>`; }).join(' '):'';
+}
+function stamp(el,t,a,b,rot=-5){ if(t<a||t>=b){el.style.visibility='hidden';return;} el.style.visibility='visible';
+  const v=lin(t,a,a+0.16); el.style.opacity=Math.min(v*3,1)*(1-lin(t,b-0.2,b)); el.style.transform=`rotate(${rot}deg) scale(${2.3-1.3*eo(v)})`; }
+const SHAKES=[2.64,15.2,22.4];
+const DEVT=[8.6,9.36,10.12,10.92,11.64];
+function frame(t){
+  const TR=0.28;
+  LOCS.forEach(([k,a,b,tp],i)=>{ const el=$('L_'+k);
+    if(t<a || t>=b+TR){ el.style.visibility='hidden'; return; }
+    el.style.visibility='visible'; el.style.zIndex=t<b?2:1; let tr='';
+    if(t<a+TR && i>0){ const p=eo(lin(t,a,a+TR));
+      if(tp==='slide') tr=`translateX(${1080*(1-p)}px)`; else if(tp==='whip') tr=`translateY(${-1140*(1-p)}px)`; else if(tp==='zoom'){ el.style.opacity=p; tr=`scale(${1.6-0.6*p})`; } }
+    else el.style.opacity=1;
+    if(t>=b){ const p=eo(lin(t,b,b+TR)); tr=`scale(${1-0.08*p})`; el.style.filter=`brightness(${1-0.5*p})`; } else el.style.filter='none';
+    let sh=0; SHAKES.forEach(s=>{ if(t>=s&&t<s+0.3) sh=Math.sin(t*95)*14*(1-lin(t,s,s+0.3)); });
+    el.style.transform=tr+` translate(${sh}px,${sh*0.5}px)`;
+    const p=lin(t,a,b), z=1+0.06*p;
+    Q(k,'.cam').setAttribute('transform',`translate(540 570) scale(${z}) translate(-540 -570)`);
+    Q(k,'.L0').setAttribute('transform',`translate(${-20*p} 0)`); Q(k,'.L1').setAttribute('transform',`translate(${-50*p} 0)`); Q(k,'.L2').setAttribute('transform',`translate(${-110*p} 0)`);
+  });
+  let fw=0; [2.64,15.2].forEach(s=>{ if(t>=s&&t<s+0.22) fw=0.35*(1-lin(t,s,s+0.22)); }); $('flashw').style.opacity=fw;
+  document.querySelectorAll('.rg').forEach(g=>g.setAttribute('opacity',0.5+0.3*Math.sin(t*4)));
+  document.querySelectorAll('.led').forEach((g,i)=>g.setAttribute('opacity',(Math.floor(t*8+i*3)%4)?1:0.25));
+  // скорость (общая для счётчика и спидометра)
+  let spd=500;
+  if(t>=1.8&&t<5.55) spd=500-440*eo(lin(t,1.8,2.64));
+  if(t>=5.55){ spd=500; DEVT.forEach((a,i)=>{ if(t>=a) spd-=[70,90,80,40,40][i]*eo(lin(t,a,a+0.4)); }); }
+  if(t>=13.7) spd=180; if(t>=15.2) spd=180-120*eo(lin(t,15.2,15.8));
+  if(t>=19.4) spd=60;
+  spd=Math.round(spd);
+  // 1 спидометр
+  const nd=Q('speed','#needle'), arc=Q('speed','#arc'), sp=Q('speed','#spd');
+  if(nd){ const f=spd/500; nd.setAttribute('transform',`rotate(${-135+270*f})`); arc.setAttribute('stroke-dashoffset',1700*(1-f)); arc.setAttribute('stroke', f<0.3?'#FF4B4B':'#2FD08A'); sp.textContent=spd; sp.setAttribute('fill',f<0.3?'#FF4B4B':'#fff'); }
+  const isp=Q('speed','#isp'); if(isp) isp.setAttribute('opacity',lin(t,4.6,4.9));
+  // 2 устройства
+  DEVT.forEach((a,i)=>{ const d=Q('flat','#d'+(i+1)), ln=Q('flat','#ln'+i); if(!d) return; const v=eb(lin(t,a,a+0.35)); d.setAttribute('opacity',cl(v)); ln.setAttribute('opacity', t>=a?0.85:0); ln.setAttribute('stroke-dashoffset', -t*60); ln.setAttribute('stroke', t>=12.48?'#FF8A3D':'#5fe0ff'); });
+  // 3 сосед
+  const stl=Q('house','#steal'); if(stl){ stl.setAttribute('opacity', t>=15.0?1:0); stl.setAttribute('stroke-dashoffset',-t*80); }
+  const dl=Q('house','#dl'); if(dl) dl.setAttribute('width', 120*Math.min(1,Math.max(0,(t-15.2)/3)));
+  const pw=Q('house','#pwd'), pt=Q('house','#pwdt'); if(pw){ pw.setAttribute('opacity',lin(t,17.4,17.7)*(t>=18.68?0:1)); pt.textContent = t>=18.68? '12345678' : '••••••••'; pt.setAttribute('fill', t>=18.68?'#FF4B4B':'#1d2029'); }
+  stamp($('stQ'),t,15.2,17.3,-5);
+  stamp($('stN'),t,18.68,19.4,4);
+  // 4 список устройств
+  QA('admin','.row').forEach(r=>{ const i=+r.dataset.i; const a=19.6+i*0.22; const v=eo(lin(t,a,a+0.25)); r.setAttribute('opacity',v); r.setAttribute('transform',`translate(${-60*(1-v)} 0)`);
+    if(i===8){ const rb=r.querySelector('.rb'); rb.setAttribute('stroke', t>=22.4?'#FF4B4B':'none'); rb.setAttribute('stroke-width', 5+3*Math.sin(t*10)); } });
+  // 5 выкинуть чужого
+  const sc=Q('lock','#scis'); if(sc) sc.setAttribute('opacity', t>=24.6&&t<25.3?1:0);
+  const cu=Q('lock','#cut'); if(cu){ const v=eo(lin(t,24.84,25.3)); cu.setAttribute('opacity',1-v); cu.setAttribute('transform',`translate(${80*v} ${-60*v})`); }
+  const pd=Q('lock','#padl'); if(pd){ const v=eb(lin(t,23.6,23.95)); pd.setAttribute('transform',`translate(540 760) scale(${0.3+0.7*v})`); }
+  pop($('fin'),t,25.68,{dy:40,from:.7});
+  // HUD
+  const showH=t>=5.55; $('hud').style.visibility=showH?'visible':'hidden'; if(showH) pop($('hud'),t,5.55,{dy:-40,from:.6});
+  $('hv').textContent=spd+' Мбит'; const bad=spd<250; $('hud').style.color=bad?'#FF4B4B':'#C6FF3D'; $('hud').style.borderColor=bad?'#FF4B4B':'#C6FF3D';
+  let fa=-1; DEVT.forEach(a=>{ if(t>=a&&t<a+0.7) fa=a; }); const fl=$('fl');
+  if(fa>0){ const ph=lin(fa,fa,fa)+lin(t,fa,fa+0.7); fl.textContent='−'+[70,90,80,40,40][DEVT.indexOf(fa)]; fl.style.opacity=1-ph; fl.style.transform=`translateY(${40*ph}px)`; } else fl.style.opacity=0;
+  { const h=$('hook'); const o=1-lin(t,1.7,2.0); h.style.opacity=o; h.style.visibility=o<=0?'hidden':'visible'; h.style.transform=`scale(${1-0.04*lin(t,0,1.7)+0.15*lin(t,1.7,2.0)})`; }
+  subs2(t);
+}
+window.frame=frame;
+</script></body></html>
