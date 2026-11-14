@@ -1,0 +1,182 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:IN;src:url('InterDisplay-Bold.otf');font-weight:700}
+@font-face{font-family:IN;src:url('InterDisplay-ExtraBold.otf');font-weight:800}
+@font-face{font-family:IN;src:url('InterDisplay-Black.otf');font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#14161d;font-family:IN;color:#fff}
+.abs{position:absolute}
+:root{--lime:#C6FF3D;--red:#FF4B4B}
+#stage{left:0;top:300px;width:1080px;height:1140px;overflow:hidden;z-index:0}
+.loc{position:absolute;left:0;top:0;width:1080px;height:1140px;visibility:hidden}
+#vig{left:0;top:300px;width:1080px;height:1140px;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.45) 100%)}
+#grain{left:0;top:300px;width:1080px;height:1140px;opacity:.07;mix-blend-mode:overlay}
+#flashw{left:0;top:300px;width:1080px;height:1140px;background:#fff;opacity:0}
+#fadeT{left:0;right:0;top:300px;height:110px;background:linear-gradient(#14161d,transparent)}
+#fadeB{left:0;right:0;top:1310px;height:130px;background:linear-gradient(transparent,#14161d)}
+#hud{left:250px;width:580px;top:140px;height:130px;border:5px solid var(--red);border-radius:22px;background:rgba(14,16,24,.94);text-align:center;padding-top:14px;color:var(--red)}
+#hud .l{font-size:26px;font-weight:800;color:#9aa3b5;letter-spacing:2px}
+#hud .v{font-size:72px;font-weight:900;line-height:1;margin-top:4px;letter-spacing:-2px}
+#hook{left:70px;right:70px;top:560px;z-index:5;background:rgba(10,12,20,.95);border:7px solid #C6FF3D;border-radius:30px;padding:40px 36px;text-align:center;box-shadow:0 0 80px rgba(198,255,61,.35),0 30px 80px rgba(0,0,0,.7)}
+#hook .a{font-size:74px;font-weight:900;line-height:1.05;letter-spacing:-1px;color:#fff}
+#hook .b{font-size:74px;font-weight:900;line-height:1.05;letter-spacing:-1px;color:#FF4B4B;margin-top:10px}
+#hook .n{display:inline-block;margin-top:26px;font-size:130px;font-weight:900;color:#FF4B4B;letter-spacing:-3px;line-height:1;text-shadow:0 0 40px rgba(255,75,75,.6)}
+.stamp{font-size:80px;font-weight:900;padding:8px 34px;border:8px solid;border-radius:14px;background:rgba(14,16,24,.92);white-space:nowrap}
+#fl{left:640px;top:280px;font-size:54px;font-weight:900;color:var(--red);text-shadow:0 0 24px rgba(255,75,75,.7)}
+#fin{left:0;right:0;top:1130px;text-align:center}
+#fin .b{display:inline-block;font-size:64px;font-weight:900;color:#0b0e18;background:var(--lime);padding:22px 44px;border-radius:16px;box-shadow:0 0 60px rgba(198,255,61,.55)}
+#subs{left:50px;right:50px;top:1500px;text-align:center;font-size:74px;font-weight:900;line-height:1.12;text-transform:uppercase;letter-spacing:-1px;text-shadow:0 5px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.8)}
+#subs .w{display:inline-block;margin:0 10px;color:#5a6276}
+#subs .w.on{color:#fff}
+#subs .w.k.on{color:#FFC531;text-shadow:0 0 30px rgba(255,197,49,.55),0 5px 0 rgba(0,0,0,.6)}
+#subs .w.r.on{color:var(--red);text-shadow:0 0 30px rgba(255,75,75,.55),0 5px 0 rgba(0,0,0,.6)}
+</style></head><body>
+<div id="stage" class="abs"></div>
+<svg id="grain" class="abs" viewBox="0 0 1080 1140"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1080" height="1140" filter="url(#nz)"/></svg>
+<div id="vig" class="abs"></div><div id="flashw" class="abs"></div>
+<div id="fadeT" class="abs"></div><div id="fadeB" class="abs"></div>
+<div id="hud" class="abs"><div class="l">МОЩНОСТЬ ЗАРЯДКИ</div><div class="v" id="hv">5 из 65 Вт</div></div>
+<div id="fl" class="abs">+1%</div>
+<div id="stQ" class="abs stamp" style="left:300px;top:1150px;border-color:var(--red);color:var(--red)">КАБЕЛЬ</div>
+<div id="stN" class="abs stamp" style="left:200px;top:1150px;border-color:#FFC531;color:#FFC531">×10 МЕНЬШЕ</div>
+<div id="fin" class="abs"><div class="b">ПРОВЕРЬ В ПРОФИЛЕ</div></div>
+<div id="subs" class="abs"></div>
+<div id="hook" class="abs" style="visibility:hidden"><div class="a">ЗАРЯДКА 65 ВТ —</div><div class="b">А ЗАРЯЖАЕТ КАК</div><div class="n">5 ВТ</div></div>
+<script>
+const WORDS = __WORDS__;
+/*__COMMON__*/
+const DEFS=`<defs>
+ <linearGradient id="wallE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2238"/><stop offset="1" stop-color="#1c1828"/></linearGradient>
+ <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a3b"/><stop offset="1" stop-color="#5a3a26"/></linearGradient>
+ <radialGradient id="lampG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset=".5" stop-color="#ffcf7a" stop-opacity=".22"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="redg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff4b4b" stop-opacity=".55"/><stop offset="1" stop-color="#ff4b4b" stop-opacity="0"/></radialGradient>
+ <radialGradient id="limeg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#C6FF3D" stop-opacity=".45"/><stop offset="1" stop-color="#C6FF3D" stop-opacity="0"/></radialGradient>
+ <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb46a"/><stop offset="1" stop-color="#b8662a"/></linearGradient>
+ <pattern id="grain" width="120" height="30" patternUnits="userSpaceOnUse"><path d="M0,10 q30,-6 60,0 t60,0" stroke="#00000022" stroke-width="3" fill="none"/><path d="M0,24 q40,5 80,0 t80,0" stroke="#ffffff10" stroke-width="2" fill="none"/></pattern>
+ <filter id="sh"><feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#000" flood-opacity=".5"/></filter>
+</defs>`;
+const brick=(x,y,s,label)=>`<g transform="translate(${x} ${y}) scale(${s})" filter="url(#sh)"><rect x="-90" y="-110" width="180" height="200" rx="26" fill="#f2f3f6"/><rect x="-90" y="-110" width="180" height="200" rx="26" fill="none" stroke="#cfd3dc" stroke-width="4"/>
+ <rect x="-70" y="-60" width="140" height="80" rx="12" fill="#FFC531"/><text y="-6" font-family="IN" font-weight="900" font-size="52" fill="#1d2029" text-anchor="middle">${label}</text><rect x="-24" y="90" width="48" height="26" rx="6" fill="#9aa3b5"/></g>`;
+const phone=(x,y,s,inner)=>`<g transform="translate(${x} ${y}) scale(${s})" filter="url(#sh)"><rect x="-150" y="-300" width="300" height="600" rx="44" fill="#15171e"/><rect x="-136" y="-286" width="272" height="572" rx="34" fill="#0f1220"/><rect x="-36" y="-278" width="72" height="18" rx="9" fill="#15171e"/><g>${inner}</g></g>`;
+const L={};
+// 1. телефон на зарядке, 65 Вт, а процент ползёт
+L.desk=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#wallE)"/><circle cx="200" cy="260" r="420" fill="url(#lampG)"/>
+  <g id="clock" transform="translate(860 230)"><circle r="120" fill="#f4efe6" stroke="#3a3048" stroke-width="12"/>${Array.from({length:12},(_,i)=>`<rect x="-4" y="-104" width="8" height="18" fill="#3a3048" transform="rotate(${i*30})"/>`).join('')}
+   <line id="hh" x1="0" y1="0" x2="0" y2="-60" stroke="#1d2029" stroke-width="12" stroke-linecap="round"/><line id="mh" x1="0" y1="0" x2="0" y2="-92" stroke="#FF4B4B" stroke-width="8" stroke-linecap="round"/><circle r="12" fill="#1d2029"/></g>
+  <g transform="translate(150 60)"><path d="M0,0 l-70,120 h140z" fill="#FFC531"/><rect x="-4" y="120" width="8" height="300" fill="#3a3048"/></g></g>
+ <g class="L1"><rect x="-120" y="760" width="1320" height="400" fill="url(#desk)"/><rect x="-120" y="760" width="1320" height="400" fill="url(#grain)"/><rect x="-120" y="752" width="1320" height="14" fill="#a8754e"/>
+  <ellipse cx="540" cy="770" rx="520" ry="70" fill="url(#lampG)" opacity=".7"/>
+  ${brick(860,640,1.1,'65 W')}
+  <path d="M860,770 C860,900 620,920 560,900" fill="none" stroke="#f2f3f6" stroke-width="18" stroke-linecap="round"/>
+  ${phone(480,520,1.0,`<rect x="-136" y="-286" width="272" height="572" rx="34" fill="#0f1220"/>
+    <text x="0" y="-160" font-family="IN" font-weight="900" font-size="38" fill="#9aa3b5" text-anchor="middle">20:41</text>
+    <g transform="translate(0 0)"><rect x="-70" y="-110" width="140" height="230" rx="20" fill="none" stroke="#fff" stroke-width="10"/><rect x="-24" y="-130" width="48" height="20" rx="6" fill="#fff"/>
+     <rect id="fill" x="-56" y="96" width="112" height="10" rx="8" fill="#FF4B4B"/></g>
+    <text id="pct" x="0" y="190" font-family="IN" font-weight="900" font-size="72" fill="#fff" text-anchor="middle">12%</text>
+    <text x="0" y="236" font-family="IN" font-weight="800" font-size="24" fill="#FF4B4B" text-anchor="middle">Медленная зарядка · 5 Вт</text>
+    <text id="eta" x="0" y="268" font-family="IN" font-weight="800" font-size="22" fill="#9aa3b5" text-anchor="middle">до полного: 3 ч</text>`)}
+  <g id="nofast" transform="translate(480 230)" opacity="0"><circle r="70" fill="#15171e" stroke="#FF4B4B" stroke-width="8"/><path d="M10,-44 l-36,52 h28 l-12,40 l40,-56 h-28z" fill="#FFC531"/><line x1="-52" y1="-52" x2="52" y2="52" stroke="#FF4B4B" stroke-width="12" stroke-linecap="round"/></g></g>
+ <g class="L2"><ellipse cx="1060" cy="1140" rx="200" ry="120" fill="#120e1a"/></g>`;
+// 2. три вещи должны совпасть
+L.three=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="#151826"/><circle cx="540" cy="560" r="520" fill="url(#limeg)" opacity=".35" id="glow3"/></g>
+ <g class="L1">${brick(200,480,0.95,'65 W')}
+  <g transform="translate(540 480)"><path d="M-110,0 C-60,-120 60,120 110,0" fill="none" stroke="#f2f3f6" stroke-width="22" stroke-linecap="round"/><rect x="-150" y="-20" width="44" height="40" rx="8" fill="#cfd3dc"/><rect x="106" y="-14" width="40" height="28" rx="6" fill="#cfd3dc"/></g>
+  ${phone(880,480,0.55,`<rect x="-136" y="-286" width="272" height="572" rx="34" fill="#1d2238"/><path d="M10,-60 l-50,72 h40 l-16,56 l56,-78 h-40z" fill="#FFC531"/>`)}
+  ${[200,540,880].map((x,i)=>`<g id="ck${i}" transform="translate(${x} 720)" opacity="0"><circle r="64" fill="#2FD08A"/><path d="M-28,0 l20,22 l40,-44" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/></g>`).join('')}
+  <g id="xx" transform="translate(540 720)" opacity="0"><circle r="64" fill="#FF4B4B"/><path d="M-26,-26 l52,52 M26,-26 l-52,52" stroke="#fff" stroke-width="16" stroke-linecap="round"/></g>
+  <g id="gauge" transform="translate(540 1000)" opacity="0"><path d="M-200,0 A200,200 0 0 1 200,0" fill="none" stroke="#2a2f45" stroke-width="30"/><path id="garc" d="M-200,0 A200,200 0 0 1 200,0" fill="none" stroke="#FF4B4B" stroke-width="30" stroke-dasharray="630" stroke-dashoffset="580"/><text y="-30" font-family="IN" font-weight="900" font-size="44" fill="#FF4B4B" text-anchor="middle">МИНИМАЛКА</text></g></g>
+ <g class="L2"></g>`;
+// 3. кабель в разрезе
+L.cable=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="#101524"/></g>
+ <g class="L1"><text x="540" y="140" font-family="IN" font-weight="900" font-size="46" fill="#9aa3b5" text-anchor="middle">КАБЕЛЬ В РАЗРЕЗЕ</text>
+  <g transform="translate(0 330)"><rect x="60" y="-80" width="960" height="160" rx="80" fill="#2a2f45"/><rect x="60" y="-56" width="960" height="112" rx="56" fill="url(#copper)"/>
+   <g id="flowA">${Array.from({length:14},(_,i)=>`<circle cx="${80+i*70}" cy="0" r="22" fill="#fff3c4" opacity=".9"/>`).join('')}</g><text x="1000" y="140" font-family="IN" font-weight="900" font-size="38" fill="#2FD08A" text-anchor="end">хороший · 5 А</text></g>
+  <g transform="translate(0 680)"><rect x="60" y="-50" width="960" height="100" rx="50" fill="#2a2f45"/><rect x="60" y="-10" width="960" height="20" rx="10" fill="url(#copper)"/>
+   <g id="flowB">${Array.from({length:5},(_,i)=>`<circle cx="${80+i*200}" cy="0" r="8" fill="#fff3c4" opacity=".9"/>`).join('')}</g><text x="1000" y="110" font-family="IN" font-weight="900" font-size="38" fill="#FF4B4B" text-anchor="end">тонкий · еле течёт</text></g>
+  <g id="cheap" transform="translate(260 900) rotate(-6)" opacity="0"><rect x="-110" y="-46" width="220" height="92" rx="14" fill="#FFC531"/><text y="18" font-family="IN" font-weight="900" font-size="54" fill="#1d2029" text-anchor="middle">99 ₽</text></g>
+  <g id="other" transform="translate(800 920)" opacity="0"><rect x="-150" y="-50" width="300" height="100" rx="20" fill="#1d2238" stroke="#9aa3b5" stroke-width="4"/><text y="14" font-family="IN" font-weight="900" font-size="34" fill="#c9d3ef" text-anchor="middle">от другого телефона</text></g></g>
+ <g class="L2"></g>`;
+// 4. зарядка от ноутбука
+L.laptop=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#wallE)"/><circle cx="540" cy="300" r="460" fill="url(#lampG)" opacity=".6"/></g>
+ <g class="L1"><rect x="-120" y="760" width="1320" height="400" fill="url(#desk)"/><rect x="-120" y="760" width="1320" height="400" fill="url(#grain)"/>
+  <g transform="translate(420 760)" filter="url(#sh)"><path d="M-330,-420 h660 l10,400 h-680z" fill="#2a2f3a"/><rect x="-308" y="-400" width="616" height="360" rx="6" fill="#1d2238"/><path d="M-400,-20 h800 l50,70 h-900z" fill="#3a404d"/><rect x="390" y="-10" width="26" height="16" rx="3" fill="#0e1018"/></g>
+  <path d="M836,752 C900,760 920,800 900,840" fill="none" stroke="#f2f3f6" stroke-width="14" stroke-linecap="round"/>
+  ${phone(900,920,0.45,`<rect x="-136" y="-286" width="272" height="572" rx="34" fill="#0f1220"/><text y="20" font-family="IN" font-weight="900" font-size="80" fill="#FF4B4B" text-anchor="middle">13%</text>`)}
+  <g transform="translate(420 520)"><path d="M-220,0 A220,220 0 0 1 220,0" fill="none" stroke="#2a2f45" stroke-width="34"/><path id="parc" d="M-220,0 A220,220 0 0 1 220,0" fill="none" stroke="#2FD08A" stroke-width="34" stroke-dasharray="692" stroke-dashoffset="0"/>
+   <line id="pnd" x1="0" y1="0" x2="0" y2="-180" stroke="#fff" stroke-width="12" stroke-linecap="round"/><circle r="20" fill="#fff"/><text id="pw" y="80" font-family="IN" font-weight="900" font-size="72" fill="#fff" text-anchor="middle">25 Вт</text></g></g>
+ <g class="L2"></g>`;
+// 5. финал
+L.fin=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="#101524"/><circle cx="540" cy="520" r="520" fill="url(#limeg)" opacity=".3"/></g>
+ <g class="L1">${phone(540,480,0.9,`<rect x="-136" y="-286" width="272" height="572" rx="34" fill="#1d2238" style="filter:blur(2px)"/><path d="M14,-90 l-70,100 h56 l-22,80 l80,-110 h-56z" fill="#C6FF3D"/>`)}
+  <g id="timer" transform="translate(860 300)"><circle r="90" fill="#1d2238" stroke="#C6FF3D" stroke-width="10"/><text y="22" font-family="IN" font-weight="900" font-size="64" fill="#C6FF3D" text-anchor="middle" id="tsec">10</text></g>
+  <g id="padl" transform="translate(540 820)"><rect x="-80" y="-18" width="160" height="134" rx="20" fill="#FFC531"/><path d="M-50,-18 v-36 a50,50 0 0 1 100,0 v36" fill="none" stroke="#FFC531" stroke-width="24"/><circle cy="48" r="16" fill="#101524"/></g></g>
+ <g class="L2"></g>`;
+const LOCS=[['desk',0,7.0,'cut'],['three',7.0,15.2,'slide'],['cable',15.2,19.5,'whip'],['laptop',19.5,24.3,'slide'],['fin',24.3,99,'zoom']];
+const stage=$('stage');
+LOCS.forEach(([k])=>{ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 1080 1140'); s.setAttribute('class','loc'); s.id='L_'+k; s.innerHTML=DEFS+`<g class="cam">${L[k]}</g>`; stage.appendChild(s); });
+const Q=(k,sel)=>$('L_'+k).querySelector(sel), QA=(k,sel)=>$('L_'+k).querySelectorAll(sel);
+function subs2(t){
+  let gi=-1; GROUPS.forEach((g,i)=>{ if(t>=g[0].s-0.08) gi=i; });
+  const S=$('subs'); if(gi<0){S.innerHTML='';return;}
+  const g=GROUPS[gi], last=g[g.length-1], next=GROUPS[gi+1];
+  const vis = t < (next? next[0].s-0.08 : last.e+0.8);
+  S.innerHTML = vis? g.map(w=>{ let x=w.w, c=''; if(x[0]==='*'){c='k';x=x.slice(1);} else if(x[0]==='!'){c='r';x=x.slice(1);}
+    x=x.replace(/[«»]/g,'').replace(/[.,:?!]+$/,'').replace(/~/g,' ');
+    const on=t>=w.s-0.04; const sc= on && t<w.s+0.14 ? 1.07:1;
+    return `<span class="w ${c} ${on?'on':''}" style="transform:scale(${sc})">${x}</span>`; }).join(' '):'';
+}
+function stamp(el,t,a,b,rot=-5){ if(t<a||t>=b){el.style.visibility='hidden';return;} el.style.visibility='visible';
+  const v=lin(t,a,a+0.16); el.style.opacity=Math.min(v*3,1)*(1-lin(t,b-0.2,b)); el.style.transform=`rotate(${rot}deg) scale(${2.3-1.3*eo(v)})`; }
+const SHAKES=[2.64,12.44,16.44,22.68];
+function frame(t){
+  const TR=0.28;
+  LOCS.forEach(([k,a,b,tp],i)=>{ const el=$('L_'+k);
+    if(t<a || t>=b+TR){ el.style.visibility='hidden'; return; }
+    el.style.visibility='visible'; el.style.zIndex=t<b?2:1; let tr='';
+    if(t<a+TR && i>0){ const p=eo(lin(t,a,a+TR));
+      if(tp==='slide') tr=`translateX(${1080*(1-p)}px)`; else if(tp==='whip') tr=`translateY(${-1140*(1-p)}px)`; else if(tp==='zoom'){ el.style.opacity=p; tr=`scale(${1.6-0.6*p})`; } }
+    else el.style.opacity=1;
+    if(t>=b){ const p=eo(lin(t,b,b+TR)); tr=`scale(${1-0.08*p})`; el.style.filter=`brightness(${1-0.5*p})`; } else el.style.filter='none';
+    let sh=0; SHAKES.forEach(s=>{ if(t>=s&&t<s+0.3) sh=Math.sin(t*95)*14*(1-lin(t,s,s+0.3)); });
+    el.style.transform=tr+` translate(${sh}px,${sh*0.5}px)`;
+    // первая локация — наезд с первого кадра, остальные медленный параллакс
+    const p=lin(t,a,b), z= k==='desk' ? 1.18-0.12*eo(lin(t,0,1.2)) + 0.05*p : 1+0.06*p;
+    Q(k,'.cam').setAttribute('transform',`translate(540 570) scale(${z}) translate(-540 -570)`);
+    Q(k,'.L0').setAttribute('transform',`translate(${-20*p} 0)`); Q(k,'.L1').setAttribute('transform',`translate(${-50*p} 0)`); Q(k,'.L2').setAttribute('transform',`translate(${-110*p} 0)`);
+  });
+  let fw=0; [12.44,22.68].forEach(s=>{ if(t>=s&&t<s+0.22) fw=0.35*(1-lin(t,s,s+0.22)); }); $('flashw').style.opacity=fw;
+  // 1 часы крутятся с первого кадра, процент ползёт
+  const hh=Q('desk','#hh'), mh=Q('desk','#mh'); if(hh){ mh.setAttribute('transform',`rotate(${t*720})`); hh.setAttribute('transform',`rotate(${t*60})`); }
+  const pct = 12 + Math.floor(t/3.2); const pc=Q('desk','#pct'), fi=Q('desk','#fill');
+  if(pc){ pc.textContent=pct+'%'; const h=10+2*(pct-12); fi.setAttribute('y',106-h); fi.setAttribute('height',h); }
+  const eta=Q('desk','#eta'); if(eta){ eta.setAttribute('fill', t>=2.64?'#FF4B4B':'#9aa3b5'); eta.setAttribute('font-size', t>=2.64&&t<3.3?28:22); }
+  const nf=Q('desk','#nofast'); if(nf){ const v=eb(lin(t,6.16,6.5)); nf.setAttribute('opacity',cl(v)); nf.setAttribute('transform',`translate(480 230) scale(${0.4+0.6*v})`); }
+  // 2 три вещи
+  [10.08,10.68,11.72].forEach((a,i)=>{ const c=Q('three','#ck'+i); if(!c) return; const v=eb(lin(t,a,a+0.3)); c.setAttribute('opacity', i===1&&t>=12.44?0:cl(v)); c.setAttribute("transform",`translate(${[200,540,880][i]} 720) scale(${0.4+0.6*v})`); });
+  const xx=Q('three','#xx'); if(xx){ const v=eb(lin(t,12.44,12.75)); xx.setAttribute('opacity',cl(v)); xx.setAttribute("transform",`translate(540 720) scale(${0.4+0.6*v})`); }
+  const g3=Q('three','#glow3'); if(g3) g3.setAttribute('opacity', t>=12.44?0.08:0.35);
+  const ga=Q('three','#gauge'); if(ga) ga.setAttribute('opacity',lin(t,14.3,14.6));
+  // 3 кабель: поток
+  QA('cable','#flowA circle').forEach((c,i)=>c.setAttribute('cx',80+((i*70+t*420)%940)));
+  QA('cable','#flowB circle').forEach((c,i)=>c.setAttribute('cx',80+((i*200+t*60)%940)));
+  const ch=Q('cable','#cheap'); if(ch){ const v=eb(lin(t,17.44,17.75)); ch.setAttribute('opacity',cl(v)); }
+  const ot=Q('cable','#other'); if(ot) ot.setAttribute('opacity',lin(t,18.5,18.8));
+  stamp($('stQ'),t,16.44,19.5,-5);
+  // 4 ноутбук: 25 → 2,5 Вт
+  const f4=1-0.9*eo(lin(t,22.68,23.3)); const pa=Q('laptop','#parc'), pn=Q('laptop','#pnd'), pw=Q('laptop','#pw');
+  if(pa){ pa.setAttribute('stroke-dashoffset',692*(1-f4)); pa.setAttribute('stroke',f4<0.5?'#FF4B4B':'#2FD08A'); pn.setAttribute('transform',`rotate(${-90+180*f4})`); pw.textContent=(f4>0.95?'25':(25*f4).toFixed(1).replace('.',','))+' Вт'; pw.setAttribute('fill',f4<0.5?'#FF4B4B':'#fff'); }
+  stamp($('stN'),t,23.12,24.3,4);
+  // 5 финал: таймер 10 секунд
+  const ts=Q('fin','#tsec'); if(ts) ts.textContent = Math.max(0,10-Math.floor(Math.max(0,t-24.68)*3));
+  const pd=Q('fin','#padl'); if(pd){ const v=eb(lin(t,24.5,24.85)); pd.setAttribute('transform',`translate(540 820) scale(${0.3+0.7*v})`); }
+  pop($('fin'),t,27.36,{dy:40,from:.7});
+  // счётчик с первого кадра (без выезда)
+  $('hud').style.visibility='visible';
+  let w = t>=22.68 && t<24.3 ? '2,5' : '5';
+  $('hv').textContent=`${w} из 65 Вт`; $('hud').style.color='#FF4B4B'; $('hud').style.borderColor='#FF4B4B';
+  const pulse=a=>1+0.1*Math.sin(lin(t,a,a+0.35)*Math.PI); $('hud').style.transform=`scale(${pulse(2.64)*pulse(12.44)*pulse(22.68)})`;
+  const fl=$('fl'); if(t<7){ const ph=(t%3.2)/3.2; fl.style.opacity= t>0.3 ? Math.max(0,1-ph*3):0; fl.style.transform=`translateY(${30*ph}px)`; } else fl.style.opacity=0;
+  subs2(t);
+}
+window.frame=frame;
+</script></body></html>
