@@ -143,6 +143,15 @@ def ev(v):
         E.append((boom(0.6),16.44,0.7)); E.append((pop(600,0.1),17.44,0.45)); E.append((pop(800,0.1),18.5,0.35))
         E.append((whoosh(0.5,False),22.68,0.5)); E.append((boom(0.6),23.12,0.7))
         E.append((pop(900,0.12),24.5,0.45)); K([24.68+k*0.33 for k in range(8)],0.35); E.append((CH,27.36,0.45))
+    if v=='o1':
+        dur,pulse=32.2,(0.2,29.8)
+        E.append((BO,0.0,0.8)); E.append((boom(0.6),1.04,0.7)); E.append((boom(0.6),3.16,0.6))
+        W([3.1,9.8,21.0,24.7],0.45)
+        P([5.0,5.5,6.0],800,0.4,100)
+        E.append((pop(700,0.1),13.7,0.45)); E.append((pop(1100,0.05),15.22,0.6)); E.append((boom(0.5),15.22,0.5))
+        P([17.0,17.3,17.6,17.9],900,0.45,150); E.append((CH,18.1,0.5))
+        E.append((boom(0.6),21.46,0.7)); E.append((whoosh(0.5,False),22.0,0.4)); E.append((BZ,23.0,0.45))
+        E.append((pop(900,0.12),24.9,0.45)); K([25.1+k*0.33 for k in range(8)],0.3); E.append((CH,30.4,0.45))
     return dur,pulse,E
 
 v=sys.argv[1]; dur,(p0,p1),E=ev(v)

@@ -1,0 +1,171 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:IN;src:url('InterDisplay-Bold.otf');font-weight:700}
+@font-face{font-family:IN;src:url('InterDisplay-ExtraBold.otf');font-weight:800}
+@font-face{font-family:IN;src:url('InterDisplay-Black.otf');font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0d1733;font-family:IN;color:#fff}
+.abs{position:absolute}
+:root{--lime:#C6FF3D;--red:#FF4B4B;--sun:#FFB02E}
+#stage{left:0;top:300px;width:1080px;height:1140px;overflow:hidden;z-index:0}
+.loc{position:absolute;left:0;top:0;width:1080px;height:1140px;visibility:hidden}
+#vig{left:0;top:300px;width:1080px;height:1140px;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.45) 100%)}
+#grain{left:0;top:300px;width:1080px;height:1140px;opacity:.07;mix-blend-mode:overlay}
+#flashw{left:0;top:300px;width:1080px;height:1140px;background:#fff;opacity:0}
+#fadeT{left:0;right:0;top:300px;height:110px;background:linear-gradient(#0d1733,transparent)}
+#fadeB{left:0;right:0;top:1310px;height:130px;background:linear-gradient(transparent,#0d1733)}
+#hud{left:210px;width:660px;top:140px;height:130px;border:5px solid var(--red);border-radius:22px;background:rgba(14,16,24,.94);text-align:center;padding-top:14px;color:var(--red)}
+#hud .l{font-size:26px;font-weight:800;color:#9aa3b5;letter-spacing:2px}
+#hud .v{font-size:72px;font-weight:900;line-height:1;margin-top:4px;letter-spacing:-2px}
+#hook{left:70px;right:70px;top:560px;z-index:5;background:rgba(10,12,20,.95);border:7px solid #C6FF3D;border-radius:30px;padding:40px 36px;text-align:center;box-shadow:0 0 80px rgba(198,255,61,.35),0 30px 80px rgba(0,0,0,.7)}
+#hook .a{font-size:74px;font-weight:900;line-height:1.05;letter-spacing:-1px;color:#fff}
+#hook .b{font-size:74px;font-weight:900;line-height:1.05;letter-spacing:-1px;color:#FF4B4B;margin-top:10px}
+#hook .n{display:inline-block;margin-top:26px;font-size:130px;font-weight:900;color:#FF4B4B;letter-spacing:-3px;line-height:1;text-shadow:0 0 40px rgba(255,75,75,.6)}
+.stamp{font-size:80px;font-weight:900;padding:8px 34px;border:8px solid;border-radius:14px;background:rgba(14,16,24,.92);white-space:nowrap}
+#fl{left:560px;top:300px;font-size:54px;font-weight:900;color:var(--red);text-shadow:0 0 24px rgba(255,75,75,.7)}
+#fin{left:0;right:0;top:1130px;text-align:center}
+#fin .b{display:inline-block;font-size:64px;font-weight:900;color:#0b0e18;background:var(--lime);padding:22px 44px;border-radius:16px;box-shadow:0 0 60px rgba(198,255,61,.55)}
+#subs{left:50px;right:50px;top:1500px;text-align:center;font-size:74px;font-weight:900;line-height:1.12;text-transform:uppercase;letter-spacing:-1px;text-shadow:0 5px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.8)}
+#subs .w{display:inline-block;margin:0 10px;color:#5a6276}
+#subs .w.on{color:#fff}
+#subs .w.k.on{color:#FFC531;text-shadow:0 0 30px rgba(255,197,49,.55),0 5px 0 rgba(0,0,0,.6)}
+#subs .w.r.on{color:var(--red);text-shadow:0 0 30px rgba(255,75,75,.55),0 5px 0 rgba(0,0,0,.6)}
+</style></head><body>
+<div id="stage" class="abs"></div>
+<svg id="grain" class="abs" viewBox="0 0 1080 1140"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1080" height="1140" filter="url(#nz)"/></svg>
+<div id="vig" class="abs"></div><div id="flashw" class="abs"></div>
+<div id="fadeT" class="abs"></div><div id="fadeB" class="abs"></div>
+<div id="hud" class="abs"><div class="l">ДИСК C: СВОБОДНО</div><div class="v" id="hv">3 из 500 ГБ</div></div>
+<div id="stQ" class="abs stamp" style="left:150px;top:880px;text-align:center;font-size:62px;line-height:1.1;border-color:var(--red);color:var(--red)">НЕ УДАЛЯЙ ФАЙЛЫ<br>С ОБЛАЧКОМ</div>
+<div id="stN" class="abs stamp" style="left:230px;top:820px;border-color:#FFC531;color:#FFC531">КОПИЯ НА ДИСКЕ</div>
+<div id="fin" class="abs"><div class="b">ПРОВЕРЬ В ПРОФИЛЕ</div></div>
+<div id="subs" class="abs"></div>
+<div id="hook" class="abs" style="visibility:hidden"><div class="a">ДИСК C ЗАБИТ,</div><div class="b">А ТЫ НИЧЕГО НЕ КАЧАЛ</div><div class="n" style="font-size:84px">3 ГБ СВОБОДНО</div></div>
+<script>
+const WORDS = __WORDS__;
+/*__COMMON__*/
+const DEFS=`<defs>
+ <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16327a"/><stop offset="1" stop-color="#0a1230"/></linearGradient>
+ <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1480c9"/><stop offset="1" stop-color="#16327a"/></linearGradient>
+ <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6fe0"/><stop offset="1" stop-color="#0d1733"/></linearGradient>
+ <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a1230"/><stop offset="1" stop-color="#1a0a1e"/></linearGradient>
+ <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7B4DFF"/><stop offset="1" stop-color="#2a1a7a"/></linearGradient>
+ <radialGradient id="limeg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#C6FF3D" stop-opacity=".5"/><stop offset="1" stop-color="#C6FF3D" stop-opacity="0"/></radialGradient>
+ <filter id="sh"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000" flood-opacity=".5"/></filter>
+</defs>`;
+const F=(x,y,s,label,col='#FFC531')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60,-40 h40 l14,14 h66 a10,10 0 0 1 10,10 v62 a10,10 0 0 1 -10,10 h-120 a10,10 0 0 1 -10,-10z" fill="${col}"/><text y="86" font-family="IN" font-weight="800" font-size="30" fill="#fff" text-anchor="middle">${label}</text></g>`;
+const cloud=(x,y,s,col='#46A8FF')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60,30 a38,38 0 0 1 4,-76 a54,54 0 0 1 104,10 a32,32 0 0 1 8,66z" fill="${col}"/></g>`;
+const check=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="22" fill="#2FD08A"/><path d="M-10,0 l7,8 l14,-16" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const win=(x,y,w,hh,title)=>`<g transform="translate(${x} ${y})" filter="url(#sh)"><rect width="${w}" height="${hh}" rx="22" fill="#1f2533"/><rect width="${w}" height="64" rx="22" fill="#2c3345"/><rect y="40" width="${w}" height="24" fill="#2c3345"/><circle cx="36" cy="32" r="9" fill="#FF5F57"/><circle cx="68" cy="32" r="9" fill="#FEBC2E"/><circle cx="100" cy="32" r="9" fill="#28C840"/><text x="${w/2}" y="42" font-family="IN" font-weight="800" font-size="28" fill="#c9d3ef" text-anchor="middle">${title}</text></g>`;
+const L={};
+// 1. диск красный, а файлов не качал
+L.drive=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#bg1)"/></g>
+ <g class="L1">${win(50,50,980,1040,'Этот компьютер')}
+  <g transform="translate(90 170)"><text font-family="IN" font-weight="800" font-size="34" fill="#9aa3b5">Устройства и диски</text>
+   <rect y="30" width="900" height="170" rx="18" fill="#2a3142"/><rect x="26" y="52" width="100" height="70" rx="12" fill="#8f9bb3"/><circle cx="106" cy="102" r="8" fill="#FF4B4B"/>
+   <text x="160" y="84" font-family="IN" font-weight="900" font-size="40" fill="#fff">Локальный диск (C:)</text>
+   <rect x="160" y="108" width="700" height="30" rx="8" fill="#0e1220"/><rect id="dbar" x="160" y="108" width="696" height="30" rx="8" fill="#FF4B4B"/>
+   <text id="dtxt" x="160" y="176" font-family="IN" font-weight="800" font-size="30" fill="#FF8A8A">Свободно 3 ГБ из 500 ГБ</text></g>
+  <g transform="translate(90 440)"><text font-family="IN" font-weight="800" font-size="34" fill="#9aa3b5">Папки</text></g>
+  ${[['Документы',0],['Изображения',1],['Рабочий стол',2],['Видео',3]].map(([n,i])=>`<g class="fo" data-i="${i}" transform="translate(${290+(i%2)*460} ${610+Math.floor(i/2)*250})">${F(0,0,1.6,n)}${check(70,-60,1.1)}</g>`).join('')}
+ </g><g class="L2"></g>`;
+// 2. файлы лежат и в облаке, и на диске
+L.dup=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#bg2)"/></g>
+ <g class="L1">
+  <rect x="40" y="110" width="440" height="900" rx="30" fill="#0d173380" stroke="#fff" stroke-width="4"/><text x="260" y="180" font-family="IN" font-weight="900" font-size="44" fill="#fff" text-anchor="middle">ТВОЙ ДИСК C:</text>
+  <rect x="600" y="110" width="440" height="900" rx="30" fill="#ffffff22" stroke="#fff" stroke-width="4"/><text x="820" y="180" font-family="IN" font-weight="900" font-size="44" fill="#fff" text-anchor="middle">ОБЛАКО OneDrive</text>
+  ${cloud(820,280,0.9,'#fff')}
+  ${[['Документы',0],['Изображения',1],['Рабочий стол',2]].map(([n,i])=>`<g class="dl" data-i="${i}">${F(260,420+i*210,1.1,n)}</g><g>${F(820,420+i*210,1.1,n,'#9ed0ff')}</g>`).join('')}
+  <g id="arrs">${[0,1,2].map(i=>`<g class="ar"><path d="M400,${430+i*210} H540" stroke="#fff" stroke-width="8" stroke-dasharray="4 18" stroke-linecap="round"/><circle class="dot" cx="410" cy="${430+i*210}" r="10" fill="#C6FF3D"/></g>`).join('')}</g>
+ </g><g class="L2"></g>`;
+// 3. проверка: Освободить место
+const rows=[['Документы',12],['Изображения',19],['Рабочий стол',5],['Видео',2]];
+L.check=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#bg3)"/></g>
+ <g class="L1">${win(40,40,1000,1060,'OneDrive')}
+  <text x="80" y="170" font-family="IN" font-weight="800" font-size="28" fill="#9aa3b5">Имя</text><text x="700" y="170" font-family="IN" font-weight="800" font-size="28" fill="#9aa3b5">На диске</text><text x="900" y="170" font-family="IN" font-weight="800" font-size="28" fill="#9aa3b5">Статус</text>
+  ${rows.map(([n,g],i)=>`<g transform="translate(0 ${200+i*120})"><rect id="rw${i}" x="60" y="-6" width="920" height="104" rx="14" fill="${i===0?'#34405a':'#262d3d'}"/>${F(120,32,0.5,'')}<text x="170" y="52" font-family="IN" font-weight="800" font-size="40" fill="#fff">${n}</text>
+   <text id="gb${i}" x="700" y="52" font-family="IN" font-weight="900" font-size="40" fill="#fff">${g} ГБ</text>
+   <g id="ck${i}">${check(930,40,1)}</g><g id="cl${i}" opacity="0">${cloud(930,38,0.45)}</g></g>`).join('')}
+  <g transform="translate(80 800)"><text font-family="IN" font-weight="800" font-size="32" fill="#c9d3ef">Диск C: свободно</text><rect y="30" width="860" height="40" rx="12" fill="#0e1220"/><rect id="cbar" y="30" width="836" height="40" rx="12" fill="#FF4B4B"/><text id="ctx" x="860" y="0" font-family="IN" font-weight="900" font-size="40" fill="#FF8A8A" text-anchor="end">3 ГБ</text></g>
+  <g id="menu" transform="translate(470 280)" opacity="0"><rect width="540" height="340" rx="18" fill="#2c3345" stroke="#46557a" stroke-width="3" filter="url(#sh)"/>
+   <text x="30" y="62" font-family="IN" font-weight="700" font-size="32" fill="#e6ebf7">Открыть</text>
+   <text x="30" y="142" font-family="IN" font-weight="700" font-size="30" fill="#e6ebf7">Всегда хранить на устройстве</text>
+   <rect id="hl" x="10" y="176" width="520" height="70" rx="12" fill="#2a6fe0" opacity="0"/><text x="30" y="224" font-family="IN" font-weight="900" font-size="34" fill="#fff">Освободить место</text>
+   <text x="30" y="304" font-family="IN" font-weight="700" font-size="32" fill="#e6ebf7">Свойства</text></g>
+ </g><g class="L2"></g>`;
+// 4. предупреждение: удалил — пропало и из облака
+L.warn=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#bg4)"/></g>
+ <g class="L1">
+  ${cloud(320,330,1.7)}<g id="wx" opacity="0"><path d="M170,200 L470,470 M470,200 L170,470" stroke="#FF4B4B" stroke-width="30" stroke-linecap="round"/></g>
+  <text x="320" y="520" font-family="IN" font-weight="900" font-size="44" fill="#fff" text-anchor="middle">ОБЛАКО</text>
+  <g id="wf" transform="translate(300 880)"><rect x="-120" y="-90" width="240" height="180" rx="20" fill="#fff"/><text y="14" font-family="IN" font-weight="900" font-size="36" fill="#0d1733" text-anchor="middle">Договор.pdf</text>${cloud(80,-70,0.4)}</g>
+  <g transform="translate(830 800)" filter="url(#sh)"><path d="M-100,-100 h200 l-18,230 h-164z" fill="#8f9bb3"/><rect x="-116" y="-130" width="232" height="26" rx="10" fill="#c7d2e6"/><path d="M-50,-60 v150 M0,-60 v150 M50,-60 v150" stroke="#5a6580" stroke-width="10" stroke-linecap="round"/></g>
+ </g><g class="L2"></g>`;
+// 5. финал
+L.fin=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#bg5)"/><circle cx="540" cy="500" r="520" fill="url(#limeg)" opacity=".3"/></g>
+ <g class="L1"><g style="filter:blur(5px)" opacity=".8"><rect x="140" y="150" width="800" height="150" rx="30" fill="#ffffff30"/><rect x="140" y="350" width="800" height="150" rx="30" fill="#ffffff30"/><rect x="140" y="550" width="800" height="150" rx="30" fill="#ffffff30"/><rect x="760" y="195" width="130" height="64" rx="32" fill="#2FD08A"/><circle cx="858" cy="227" r="24" fill="#fff"/></g>
+  <g id="padl" transform="translate(540 680)"><rect x="-90" y="-20" width="180" height="150" rx="22" fill="#FFE14D"/><path d="M-56,-20 v-40 a56,56 0 0 1 112,0 v40" fill="none" stroke="#FFE14D" stroke-width="26"/><circle cy="54" r="18" fill="#0d1733"/></g></g><g class="L2"></g>`;
+const LOCS=[['drive',0,3.1,'cut'],['dup',3.1,9.8,'slide'],['check',9.8,21.0,'whip'],['warn',21.0,24.7,'slide'],['fin',24.7,99,'zoom']];
+const stage=$('stage');
+LOCS.forEach(([k])=>{ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 1080 1140'); s.setAttribute('class','loc'); s.id='L_'+k; s.innerHTML=DEFS+`<g class="cam">${L[k]}</g>`; stage.appendChild(s); });
+const Q=(k,sel)=>$('L_'+k).querySelector(sel), QA=(k,sel)=>$('L_'+k).querySelectorAll(sel);
+function subs2(t){
+  let gi=-1; GROUPS.forEach((g,i)=>{ if(t>=g[0].s-0.08) gi=i; });
+  const S=$('subs'); if(gi<0){S.innerHTML='';return;}
+  const g=GROUPS[gi], last=g[g.length-1], next=GROUPS[gi+1];
+  const vis = t < (next? next[0].s-0.08 : last.e+0.8);
+  S.innerHTML = vis? g.map(w=>{ let x=w.w, c=''; if(x[0]==='*'){c='k';x=x.slice(1);} else if(x[0]==='!'){c='r';x=x.slice(1);}
+    x=x.replace(/[«»]/g,'').replace(/[.,:?!]+$/,'').replace(/~/g,' ');
+    const on=t>=w.s-0.04; const sc= on && t<w.s+0.14 ? 1.07:1;
+    return `<span class="w ${c} ${on?'on':''}" style="transform:scale(${sc})">${x}</span>`; }).join(' '):'';
+}
+function stamp(el,t,a,b,rot=-5){ if(t<a||t>=b){el.style.visibility='hidden';return;} el.style.visibility='visible';
+  const v=lin(t,a,a+0.16); el.style.opacity=Math.min(v*3,1)*(1-lin(t,b-0.2,b)); el.style.transform=`rotate(${rot}deg) scale(${2.3-1.3*eo(v)})`; }
+const SHAKES=[1.04,15.22,21.46,23.0];
+const CLOUD_T=[17.0,17.3,17.6,17.9];
+function frame(t){
+  const TR=0.28;
+  LOCS.forEach(([k,a,b,tp],i)=>{ const el=$('L_'+k);
+    if(t<a || t>=b+TR){ el.style.visibility='hidden'; return; }
+    el.style.visibility='visible'; el.style.zIndex=t<b?2:1; let tr='';
+    if(t<a+TR && i>0){ const p=eo(lin(t,a,a+TR));
+      if(tp==='slide') tr=`translateX(${1080*(1-p)}px)`; else if(tp==='whip') tr=`translateY(${-1140*(1-p)}px)`; else if(tp==='zoom'){ el.style.opacity=p; tr=`scale(${1.5-0.5*p})`; } }
+    else el.style.opacity=1;
+    if(t>=b){ const p=eo(lin(t,b,b+TR)); tr=`scale(${1-0.07*p})`; el.style.filter=`brightness(${1-0.5*p})`; } else el.style.filter='none';
+    let sh=0; SHAKES.forEach(s=>{ if(t>=s&&t<s+0.3) sh=Math.sin(t*95)*14*(1-lin(t,s,s+0.3)); });
+    el.style.transform=tr+` translate(${sh}px,${sh*0.5}px)`;
+    const p=lin(t,a,b), z= k==='drive' ? 1.25-0.2*eo(lin(t,0,1.4)) + 0.04*p : 1+0.04*p;
+    Q(k,'.cam').setAttribute('transform',`translate(540 570) scale(${z}) translate(-540 -570)`);
+    Q(k,'.L0').setAttribute('transform',`translate(${-20*p} 0)`); Q(k,'.L1').setAttribute('transform',`translate(${-40*p} 0)`); Q(k,'.L2').setAttribute('transform',`translate(${-90*p} 0)`);
+  });
+  let fw=0; [15.22,23.0].forEach(s=>{ if(t>=s&&t<s+0.22) fw=0.3*(1-lin(t,s,s+0.22)); }); $('flashw').style.opacity=fw;
+  // 1 диск: красная шкала дрожит, папки появляются
+  QA('drive','.fo').forEach(g=>{ const i=+g.dataset.i; const v=eb(lin(t,0.0+i*0.2,0.35+i*0.2)); g.setAttribute('opacity',0.35+0.65*cl(v)); });
+  const db=Q('drive','#dbar'); if(db){ db.setAttribute('width',696+ (t>1.04? 0:0) + 3*Math.sin(t*12)); db.setAttribute('fill', Math.sin(t*8)>0?'#FF4B4B':'#e03030'); }
+  // 2 дубли
+  QA('dup','.dot').forEach((c,i)=>c.setAttribute('cx',410+((t*160+i*45)%130)));
+  QA('dup','.dl').forEach(g=>{ const i=+g.dataset.i; g.setAttribute('opacity', 0.55+0.45*cl((t-4.4-i*0.5)/0.3) ); });
+  stamp($('stN'),t,5.0,8.0,-4);
+  // 3 проверка
+  const mn=Q('check','#menu'); if(mn){ const v=eb(lin(t,13.7,14.05)); const o=t<16.5?cl(v):1-lin(t,16.5,16.8); mn.setAttribute('opacity',o); mn.setAttribute('transform',`translate(470 ${280+20*(1-cl(v))}) `);
+    Q('check','#hl').setAttribute('opacity', t>=15.22&&t<16.5?1:0); }
+  rows.forEach(([n,g],i)=>{ const ct=CLOUD_T[i]; const sw=t>=ct; const v=eb(lin(t,ct,ct+0.3));
+    Q('check','#ck'+i).setAttribute('opacity',sw?0:1); const c=Q('check','#cl'+i); c.setAttribute('opacity',sw?cl(v):0);
+    Q('check','#gb'+i).textContent = (sw?0:g)+' ГБ'; Q('check','#gb'+i).setAttribute('fill',sw?'#6fe0a0':'#fff'); });
+  const fr = t<17.0?0: Math.min(1, ((t>=17.0)+(t>=17.3)+(t>=17.6)+(t>=17.9))/4);
+  const free = 3+38*fr; const cb=Q('check','#cbar'); if(cb){ cb.setAttribute('width',860*free/50); cb.setAttribute('fill', free>20?'#2FD08A':'#FF4B4B'); const cx=Q('check','#ctx'); cx.textContent=Math.round(free)+' ГБ'; cx.setAttribute('fill',free>20?'#6fe0a0':'#FF8A8A'); }
+  // 4 предупреждение
+  stamp($('stQ'),t,21.46,24.5,-4);
+  const wf=Q('warn','#wf'); if(wf){ const m=eo(lin(t,21.9,22.9)); wf.setAttribute('transform',`translate(${300+530*m} ${880-80*Math.sin(m*Math.PI)}) scale(${1-0.5*m}) rotate(${m*25})`); wf.setAttribute('opacity',1-lin(t,22.8,23.0)); }
+  const wx=Q('warn','#wx'); if(wx){ const v=eb(lin(t,23.0,23.3)); wx.setAttribute('opacity',cl(v)); }
+  // 5 финал
+  const pd=Q('fin','#padl'); if(pd){ const v=eb(lin(t,24.9,25.25)); pd.setAttribute('transform',`translate(540 680) scale(${0.3+0.7*v})`); }
+  pop($('fin'),t,30.4,{dy:40,from:.7});
+  // счётчик
+  $('hud').style.visibility='visible';
+  const ok=t>=17.9; $('hv').textContent = ok? '41 из 500 ГБ' : '3 из 500 ГБ'; const col=ok?'#2FD08A':'#FF4B4B'; $('hud').style.color=col; $('hud').style.borderColor=col;
+  const pulse=a=>1+0.1*Math.sin(lin(t,a,a+0.35)*Math.PI); $('hud').style.transform=`scale(${pulse(1.04)*pulse(17.9)})`;
+  subs2(t);
+}
+window.frame=frame;
+</script></body></html>
