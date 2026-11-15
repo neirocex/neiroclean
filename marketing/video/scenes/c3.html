@@ -1,0 +1,196 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:IN;src:url('InterDisplay-Bold.otf');font-weight:700}
+@font-face{font-family:IN;src:url('InterDisplay-ExtraBold.otf');font-weight:800}
+@font-face{font-family:IN;src:url('InterDisplay-Black.otf');font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1b1140;font-family:IN;color:#fff}
+.abs{position:absolute}
+:root{--lime:#C6FF3D;--red:#FF4B4B;--sun:#FFB02E}
+#stage{left:0;top:300px;width:1080px;height:1140px;overflow:hidden;z-index:0}
+.loc{position:absolute;left:0;top:0;width:1080px;height:1140px;visibility:hidden}
+#vig{left:0;top:300px;width:1080px;height:1140px;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.45) 100%)}
+#grain{left:0;top:300px;width:1080px;height:1140px;opacity:.07;mix-blend-mode:overlay}
+#flashw{left:0;top:300px;width:1080px;height:1140px;background:#fff;opacity:0}
+#fadeT{left:0;right:0;top:300px;height:110px;background:linear-gradient(#1b1140,transparent)}
+#fadeB{left:0;right:0;top:1310px;height:130px;background:linear-gradient(transparent,#1b1140)}
+#hud{left:210px;width:660px;top:140px;height:130px;border:5px solid var(--red);border-radius:22px;background:rgba(14,16,24,.94);text-align:center;padding-top:14px;color:var(--red)}
+#hud .l{font-size:26px;font-weight:800;color:#9aa3b5;letter-spacing:2px}
+#hud .v{font-size:72px;font-weight:900;line-height:1;margin-top:4px;letter-spacing:-2px}
+#hook{left:70px;right:70px;top:560px;z-index:5;background:rgba(10,12,20,.95);border:7px solid #C6FF3D;border-radius:30px;padding:40px 36px;text-align:center;box-shadow:0 0 80px rgba(198,255,61,.35),0 30px 80px rgba(0,0,0,.7)}
+#hook .a{font-size:74px;font-weight:900;line-height:1.05;letter-spacing:-1px;color:#fff}
+#hook .b{font-size:74px;font-weight:900;line-height:1.05;letter-spacing:-1px;color:#FF4B4B;margin-top:10px}
+#hook .n{display:inline-block;margin-top:26px;font-size:130px;font-weight:900;color:#FF4B4B;letter-spacing:-3px;line-height:1;text-shadow:0 0 40px rgba(255,75,75,.6)}
+.stamp{font-size:80px;font-weight:900;padding:8px 34px;border:8px solid;border-radius:14px;background:rgba(14,16,24,.92);white-space:nowrap}
+#fl{left:560px;top:300px;font-size:54px;font-weight:900;color:var(--red);text-shadow:0 0 24px rgba(255,75,75,.7)}
+#fin{left:0;right:0;top:1130px;text-align:center}
+#fin .b{display:inline-block;font-size:64px;font-weight:900;color:#0b0e18;background:var(--lime);padding:22px 44px;border-radius:16px;box-shadow:0 0 60px rgba(198,255,61,.55)}
+#subs{left:50px;right:50px;top:1500px;text-align:center;font-size:74px;font-weight:900;line-height:1.12;text-transform:uppercase;letter-spacing:-1px;text-shadow:0 5px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.8)}
+#subs .w{display:inline-block;margin:0 10px;color:#5a6276}
+#subs .w.on{color:#fff}
+#subs .w.k.on{color:#FFC531;text-shadow:0 0 30px rgba(255,197,49,.55),0 5px 0 rgba(0,0,0,.6)}
+#subs .w.r.on{color:var(--red);text-shadow:0 0 30px rgba(255,75,75,.55),0 5px 0 rgba(0,0,0,.6)}
+</style></head><body>
+<div id="stage" class="abs"></div>
+<svg id="grain" class="abs" viewBox="0 0 1080 1140"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1080" height="1140" filter="url(#nz)"/></svg>
+<div id="vig" class="abs"></div><div id="flashw" class="abs"></div>
+<div id="fadeT" class="abs"></div><div id="fadeB" class="abs"></div>
+<div id="hud" class="abs"><div class="l">ТУРБО-ЗАРЯДКА · ДО ПОЛНОГО</div><div class="v" id="hv">3 ЧАСА</div></div>
+<div id="fl" class="abs">+1%</div>
+<div id="stQ" class="abs stamp" style="left:300px;top:1150px;border-color:var(--red);color:var(--red)">КАБЕЛЬ</div>
+<div id="stN" class="abs stamp" style="left:200px;top:980px;border-color:#FFC531;color:#FFC531">×10 МЕНЬШЕ</div>
+<div id="fin" class="abs"><div class="b">ПРОВЕРЬ В ПРОФИЛЕ</div></div>
+<div id="subs" class="abs"></div>
+<div id="hook" class="abs" style="visibility:hidden"><div class="a">ЗАРЯДКА «ТУРБО» —</div><div class="b">А ЗАРЯЖАЕТСЯ</div><div class="n">3 ЧАСА</div></div>
+<script>
+const WORDS = __WORDS__;
+/*__COMMON__*/
+const DEFS=`<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fc8ff"/><stop offset="1" stop-color="#c9f0ff"/></linearGradient>
+ <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#e0661f"/></linearGradient>
+ <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0fb5a6"/><stop offset="1" stop-color="#07607a"/></linearGradient>
+ <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c9"/><stop offset="1" stop-color="#ffd59a"/></linearGradient>
+ <linearGradient id="plum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f7a"/><stop offset="1" stop-color="#1b1140"/></linearGradient>
+ <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b81"/><stop offset="1" stop-color="#c2305a"/></linearGradient>
+ <radialGradient id="sunG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".5" stop-color="#ffe27a" stop-opacity=".35"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="limeg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#C6FF3D" stop-opacity=".5"/><stop offset="1" stop-color="#C6FF3D" stop-opacity="0"/></radialGradient>
+ <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46c8ff"/><stop offset="1" stop-color="#1273d6"/></linearGradient>
+ <filter id="sh"><feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#1b1140" flood-opacity=".4"/></filter>
+</defs>`;
+const brick=(x,y,s,label,fs=52)=>`<g transform="translate(${x} ${y}) scale(${s})" filter="url(#sh)"><rect x="-90" y="-110" width="180" height="200" rx="26" fill="#ffffff"/><rect x="-90" y="-110" width="180" height="200" rx="26" fill="none" stroke="#c7d2e6" stroke-width="4"/>
+ <rect x="-70" y="-70" width="140" height="96" rx="12" fill="#7B4DFF"/><path d="M8,-62 l-34,44 h24 l-8,34 l38,-48 h-26z" fill="#FFE14D"/><text y="62" font-family="IN" font-weight="900" font-size="${fs}" fill="#1b1140" text-anchor="middle">${label}</text><rect x="-24" y="90" width="48" height="26" rx="6" fill="#8f9bb3"/></g>`;
+const phone=(x,y,s,inner)=>`<g transform="translate(${x} ${y}) scale(${s})" filter="url(#sh)"><rect x="-150" y="-300" width="300" height="600" rx="44" fill="#14161f"/><rect x="-136" y="-286" width="272" height="572" rx="34" fill="#0f1220"/><rect x="-36" y="-278" width="72" height="18" rx="9" fill="#14161f"/><g>${inner}</g></g>`;
+const potato=(x,y,s,id,sleep=false)=>`<g class="pt" data-x="${x}" data-y="${y}" data-s="${s}" data-sleep="${sleep?1:0}" transform="translate(${x} ${y}) scale(${s})"><g class="pb"><ellipse cy="64" rx="62" ry="10" fill="#00000030"/><ellipse rx="64" ry="56" fill="#b98a55"/><ellipse cx="-22" cy="-14" rx="16" ry="9" fill="#d3a971" opacity=".7"/><circle cx="26" cy="12" r="4" fill="#8a6038"/><circle cx="-30" cy="26" r="4" fill="#8a6038"/>
+ <g class="eyes">${sleep?`<path d="M-30,-2 q10,8 20,0 M10,-2 q10,8 20,0" stroke="#2a1a0c" stroke-width="5" fill="none" stroke-linecap="round"/>`:`<circle cx="-20" cy="-2" r="8" fill="#2a1a0c"/><circle cx="20" cy="-2" r="8" fill="#2a1a0c"/><circle cx="-18" cy="-5" r="2.6" fill="#fff"/><circle cx="22" cy="-5" r="2.6" fill="#fff"/>`}</g>
+ <path d="M-12,26 q12,8 24,0" stroke="#2a1a0c" stroke-width="5" fill="none" stroke-linecap="round"/>
+ ${sleep?`<rect x="-52" y="-22" width="104" height="26" rx="8" fill="#14161f"/><rect x="-46" y="-18" width="42" height="18" rx="5" fill="#46c8ff"/><rect x="4" y="-18" width="42" height="18" rx="5" fill="#46c8ff"/>`:''}
+ <path d="M-58,-34 a58,50 0 0 1 116,0z" fill="#FFD21F"/><rect x="-66" y="-36" width="132" height="12" rx="6" fill="#e0a800"/><rect x="-8" y="-72" width="16" height="30" rx="6" fill="#e0a800"/></g></g>`;
+const L={};
+// 1. светлое утро: турбо-блок в розетке, а телефон ползёт
+L.desk=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#sky)"/><circle cx="260" cy="250" r="520" fill="url(#sunG)"/>
+  <rect x="80" y="110" width="330" height="400" rx="16" fill="#eaf8ff" stroke="#fff" stroke-width="16"/><path d="M245,110 v400 M80,310 h330" stroke="#fff" stroke-width="12"/><circle cx="330" cy="200" r="46" fill="#FFE14D"/>
+  <g id="clock" transform="translate(860 250)"><circle r="120" fill="#fff" stroke="#7B4DFF" stroke-width="14"/>${Array.from({length:12},(_,i)=>`<rect x="-4" y="-104" width="8" height="18" fill="#7B4DFF" transform="rotate(${i*30})"/>`).join('')}
+   <line id="hh" x1="0" y1="0" x2="0" y2="-60" stroke="#1b1140" stroke-width="12" stroke-linecap="round"/><line id="mh" x1="0" y1="0" x2="0" y2="-92" stroke="#FF4B4B" stroke-width="8" stroke-linecap="round"/><circle r="12" fill="#1b1140"/></g></g>
+ <g class="L1"><rect x="-120" y="790" width="1320" height="400" fill="url(#wood)"/><rect x="-120" y="782" width="1320" height="16" fill="#ffc27a"/>
+  <rect x="800" y="470" width="120" height="120" rx="22" fill="#fff" stroke="#c7d2e6" stroke-width="6"/><circle cx="840" cy="530" r="9" fill="#7b869c"/><circle cx="880" cy="530" r="9" fill="#7b869c"/>
+  ${brick(860,590,1.05,'ТУРБО',44)}
+  <path d="M860,700 C860,850 640,880 570,830" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  ${phone(480,520,1.0,`<text x="0" y="-160" font-family="IN" font-weight="900" font-size="38" fill="#9aa3b5" text-anchor="middle">07:40</text>
+    <g><rect x="-70" y="-110" width="140" height="230" rx="20" fill="none" stroke="#fff" stroke-width="10"/><rect x="-24" y="-130" width="48" height="20" rx="6" fill="#fff"/>
+     <rect id="fill" x="-56" y="96" width="112" height="10" rx="8" fill="#FF4B4B"/></g>
+    <text id="pct" x="0" y="190" font-family="IN" font-weight="900" font-size="72" fill="#fff" text-anchor="middle">8%</text>
+    <text x="0" y="236" font-family="IN" font-weight="800" font-size="24" fill="#FF4B4B" text-anchor="middle">Медленная зарядка</text>
+    <text id="eta" x="0" y="268" font-family="IN" font-weight="800" font-size="22" fill="#9aa3b5" text-anchor="middle">до полного: 3 ч</text>`)}
+  ${potato(190,735,1.05)}
+  <g id="nofast" transform="translate(480 230)" opacity="0"><circle r="70" fill="#14161f" stroke="#FF4B4B" stroke-width="8"/><path d="M10,-44 l-36,52 h28 l-12,40 l40,-56 h-28z" fill="#FFE14D"/><line x1="-52" y1="-52" x2="52" y2="52" stroke="#FF4B4B" stroke-width="12" stroke-linecap="round"/></g></g>
+ <g class="L2"><ellipse cx="1060" cy="1140" rx="200" ry="120" fill="#c2481a"/></g>`;
+// 2. три детали должны совпасть
+const tile=(x,inner)=>`<g transform="translate(${x} 480)" filter="url(#sh)"><rect x="-130" y="-150" width="260" height="300" rx="36" fill="#fff"/>${inner}</g>`;
+L.three=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#teal)"/><circle cx="540" cy="560" r="520" fill="url(#limeg)" opacity=".25" id="glow3"/></g>
+ <g class="L1">
+  <path d="M330,480 H410 M670,480 H750" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="4 22"/>
+  ${tile(200,`<rect x="-52" y="-96" width="104" height="120" rx="16" fill="#7B4DFF"/><path d="M6,-80 l-26,38 h20 l-6,30 l30,-42 h-20z" fill="#FFE14D"/><text y="92" font-family="IN" font-weight="900" font-size="40" fill="#1b1140" text-anchor="middle">БЛОК</text>`)}
+  ${tile(540,`<path d="M-90,-20 C-40,-100 40,60 90,-20" fill="none" stroke="#1b1140" stroke-width="16" stroke-linecap="round"/><rect x="-104" y="-36" width="26" height="32" rx="6" fill="#8f9bb3"/><rect x="78" y="-30" width="24" height="22" rx="5" fill="#8f9bb3"/><text y="92" font-family="IN" font-weight="900" font-size="40" fill="#1b1140" text-anchor="middle">КАБЕЛЬ</text>`)}
+  ${tile(880,`<rect x="-48" y="-110" width="96" height="170" rx="16" fill="#1b1140"/><path d="M5,-80 l-22,32 h18 l-6,28 l26,-36 h-18z" fill="#FFE14D"/><text y="102" font-family="IN" font-weight="900" font-size="38" fill="#1b1140" text-anchor="middle">ТЕЛЕФОН</text>`)}
+  ${potato(130,930,.9)}
+  ${[200,540,880].map((x,i)=>`<g id="ck${i}" transform="translate(${x} 720)" opacity="0"><circle r="64" fill="#2FD08A"/><path d="M-28,0 l20,22 l40,-44" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/></g>`).join('')}
+  <g id="xx" transform="translate(540 720)" opacity="0"><circle r="64" fill="#FF4B4B"/><path d="M-26,-26 l52,52 M26,-26 l-52,52" stroke="#fff" stroke-width="16" stroke-linecap="round"/></g>
+  <g id="gauge" transform="translate(540 1000)" opacity="0"><path d="M-200,0 A200,200 0 0 1 200,0" fill="none" stroke="#0a3b4f" stroke-width="30"/><path id="garc" d="M-200,0 A200,200 0 0 1 200,0" fill="none" stroke="#FF4B4B" stroke-width="30" stroke-dasharray="630" stroke-dashoffset="580"/><text y="-30" font-family="IN" font-weight="900" font-size="44" fill="#fff" text-anchor="middle">МИНИМАЛКА</text></g></g>
+ <g class="L2"></g>`;
+// 3. кабель как труба: толстая льёт, тонкая капает
+const glass=(x,id)=>`<g transform="translate(${x} 0)"><path d="M-70,-120 h140 l-18,240 h-104z" fill="#ffffff55" stroke="#fff" stroke-width="8"/><clipPath id="gc${id}"><path d="M-62,-112 h124 l-16,224 h-92z"/></clipPath><rect id="gw${id}" x="-70" y="100" width="140" height="0" fill="url(#water)" clip-path="url(#gc${id})"/></g>`;
+L.cable=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#cream)"/></g>
+ <g class="L1"><text x="540" y="130" font-family="IN" font-weight="900" font-size="46" fill="#7a4a12" text-anchor="middle">ЧТО ПРОХОДИТ ПО КАБЕЛЮ</text>
+  <g transform="translate(0 330)"><rect x="40" y="-70" width="700" height="140" rx="70" fill="#7B4DFF"/><rect x="40" y="-46" width="700" height="92" rx="46" fill="#4a2bb8"/>
+   <g id="flowA">${Array.from({length:10},(_,i)=>`<circle cx="${60+i*70}" cy="0" r="24" fill="#46c8ff"/>`).join('')}</g><g transform="translate(880 120)">${glass(0,'A')}</g><text x="700" y="124" font-family="IN" font-weight="900" font-size="36" fill="#0e8f5c" text-anchor="end">хороший</text></g>
+  <g transform="translate(0 720)"><rect x="40" y="-40" width="700" height="80" rx="40" fill="#7B4DFF"/><rect x="40" y="-8" width="700" height="16" rx="8" fill="#4a2bb8"/>
+   <g id="flowB">${Array.from({length:4},(_,i)=>`<circle cx="${60+i*180}" cy="0" r="8" fill="#46c8ff"/>`).join('')}</g><g transform="translate(880 110)">${glass(0,'B')}</g><text x="700" y="94" font-family="IN" font-weight="900" font-size="36" fill="#d02a2a" text-anchor="end">тонкий</text></g>
+  ${potato(950,610,.85)}
+  <g id="cheap" transform="translate(220 950) rotate(-6)" opacity="0"><rect x="-110" y="-46" width="220" height="92" rx="14" fill="#FFB02E"/><text y="18" font-family="IN" font-weight="900" font-size="54" fill="#1b1140" text-anchor="middle">99 ₽</text></g>
+  <g id="other" transform="translate(700 990)" opacity="0"><rect x="-170" y="-50" width="340" height="100" rx="20" fill="#1b1140"/><text y="14" font-family="IN" font-weight="900" font-size="34" fill="#fff" text-anchor="middle">от другого телефона</text></g></g>
+ <g class="L2"></g>`;
+// 4. от ноутбука: столбики 25 и 2,5 Вт
+L.laptop=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#plum)"/></g>
+ <g class="L1">
+  <rect x="190" y="180" width="260" height="700" rx="20" fill="#ffffff14"/><rect x="630" y="180" width="260" height="700" rx="20" fill="#ffffff14"/>
+  <rect id="b1" x="190" y="880" width="260" height="700" rx="20" fill="#2FD08A" transform="translate(0 0)"/>
+  <rect id="b2" x="630" y="380" width="260" height="500" rx="20" fill="#FF4B4B"/>
+  <text x="320" y="960" font-family="IN" font-weight="900" font-size="44" fill="#fff" text-anchor="middle">БЛОК</text><text x="320" y="1020" font-family="IN" font-weight="900" font-size="64" fill="#2FD08A" text-anchor="middle">25 Вт</text>
+  <text x="760" y="960" font-family="IN" font-weight="900" font-size="44" fill="#fff" text-anchor="middle">НОУТБУК</text><text id="pw" x="760" y="1020" font-family="IN" font-weight="900" font-size="64" fill="#FF4B4B" text-anchor="middle">25 Вт</text>
+  ${potato(320,128,.7)}
+  <g transform="translate(760 90) scale(.42)" filter="url(#sh)"><path d="M-330,-60 h660 l10,300 h-680z" fill="#cfd6e6"/><rect x="-300" y="-40" width="600" height="250" rx="6" fill="#1b1140"/><path d="M-400,240 h800 l50,60 h-900z" fill="#8f9bb3"/></g></g>
+ <g class="L2"></g>`;
+// 5. финал
+L.fin=`<g class="L0"><rect x="-120" width="1320" height="1140" fill="url(#coral)"/><circle cx="540" cy="520" r="520" fill="url(#limeg)" opacity=".3"/></g>
+ <g class="L1">${phone(540,480,0.9,`<rect x="-136" y="-286" width="272" height="572" rx="34" fill="#2a1f66" style="filter:blur(2px)"/><path d="M14,-90 l-70,100 h56 l-22,80 l80,-110 h-56z" fill="#C6FF3D"/>`)}
+  ${potato(210,930,1.0,'f',true)}
+  <g id="timer" transform="translate(860 300)"><circle r="90" fill="#1b1140" stroke="#C6FF3D" stroke-width="10"/><text y="22" font-family="IN" font-weight="900" font-size="64" fill="#C6FF3D" text-anchor="middle" id="tsec">10</text></g>
+  <g id="padl" transform="translate(540 820)"><rect x="-80" y="-18" width="160" height="134" rx="20" fill="#FFE14D"/><path d="M-50,-18 v-36 a50,50 0 0 1 100,0 v36" fill="none" stroke="#FFE14D" stroke-width="24"/><circle cy="48" r="16" fill="#1b1140"/></g></g>
+ <g class="L2"></g>`;
+const LOCS=[['desk',0,7.0,'cut'],['three',7.0,15.2,'slide'],['cable',15.2,19.5,'whip'],['laptop',19.5,24.3,'slide'],['fin',24.3,99,'zoom']];
+const stage=$('stage');
+LOCS.forEach(([k])=>{ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 1080 1140'); s.setAttribute('class','loc'); s.id='L_'+k; s.innerHTML=DEFS+`<g class="cam">${L[k]}</g>`; stage.appendChild(s); });
+const Q=(k,sel)=>$('L_'+k).querySelector(sel), QA=(k,sel)=>$('L_'+k).querySelectorAll(sel);
+function subs2(t){
+  let gi=-1; GROUPS.forEach((g,i)=>{ if(t>=g[0].s-0.08) gi=i; });
+  const S=$('subs'); if(gi<0){S.innerHTML='';return;}
+  const g=GROUPS[gi], last=g[g.length-1], next=GROUPS[gi+1];
+  const vis = t < (next? next[0].s-0.08 : last.e+0.8);
+  S.innerHTML = vis? g.map(w=>{ let x=w.w, c=''; if(x[0]==='*'){c='k';x=x.slice(1);} else if(x[0]==='!'){c='r';x=x.slice(1);}
+    x=x.replace(/[«»]/g,'').replace(/[.,:?!]+$/,'').replace(/~/g,' ');
+    const on=t>=w.s-0.04; const sc= on && t<w.s+0.14 ? 1.07:1;
+    return `<span class="w ${c} ${on?'on':''}" style="transform:scale(${sc})">${x}</span>`; }).join(' '):'';
+}
+function stamp(el,t,a,b,rot=-5){ if(t<a||t>=b){el.style.visibility='hidden';return;} el.style.visibility='visible';
+  const v=lin(t,a,a+0.16); el.style.opacity=Math.min(v*3,1)*(1-lin(t,b-0.2,b)); el.style.transform=`rotate(${rot}deg) scale(${2.3-1.3*eo(v)})`; }
+const SHAKES=[2.64,12.44,16.44,22.68];
+function frame(t){
+  const TR=0.28;
+  LOCS.forEach(([k,a,b,tp],i)=>{ const el=$('L_'+k);
+    if(t<a || t>=b+TR){ el.style.visibility='hidden'; return; }
+    el.style.visibility='visible'; el.style.zIndex=t<b?2:1; let tr='';
+    if(t<a+TR && i>0){ const p=eo(lin(t,a,a+TR));
+      if(tp==='slide') tr=`translateX(${-1080*(1-p)}px)`; else if(tp==='whip') tr=`translateY(${1140*(1-p)}px)`; else if(tp==='zoom'){ el.style.opacity=p; tr=`scale(${0.6+0.4*p})`; } }
+    else el.style.opacity=1;
+    if(t>=b){ const p=eo(lin(t,b,b+TR)); tr=`scale(${1+0.08*p})`; el.style.filter=`brightness(${1-0.4*p})`; } else el.style.filter='none';
+    let sh=0; SHAKES.forEach(s=>{ if(t>=s&&t<s+0.3) sh=Math.sin(t*95)*14*(1-lin(t,s,s+0.3)); });
+    el.style.transform=tr+` translate(${sh}px,${sh*0.5}px)`;
+    const p=lin(t,a,b), z= k==='desk' ? 1.2-0.14*eo(lin(t,0,1.2)) + 0.05*p : 1+0.05*p;
+    Q(k,'.cam').setAttribute('transform',`translate(540 570) scale(${z}) translate(-540 -570)`);
+    Q(k,'.L0').setAttribute('transform',`translate(${20*p} 0)`); Q(k,'.L1').setAttribute('transform',`translate(${50*p} 0)`); Q(k,'.L2').setAttribute('transform',`translate(${110*p} 0)`);
+  });
+  let fw=0; [12.44,22.68].forEach(s=>{ if(t>=s&&t<s+0.22) fw=0.35*(1-lin(t,s,s+0.22)); }); $('flashw').style.opacity=fw;
+  const hh=Q('desk','#hh'), mh=Q('desk','#mh'); if(hh){ mh.setAttribute('transform',`rotate(${t*720})`); hh.setAttribute('transform',`rotate(${t*60})`); }
+  const pct = 8 + Math.floor(t/3.2); const pc=Q('desk','#pct'), fi=Q('desk','#fill');
+  if(pc){ pc.textContent=pct+'%'; const h=8+2*(pct-8); fi.setAttribute('y',106-h); fi.setAttribute('height',h); }
+  const eta=Q('desk','#eta'); if(eta){ eta.setAttribute('fill', t>=2.64?'#FF4B4B':'#9aa3b5'); eta.setAttribute('font-size', t>=2.64&&t<3.3?28:22); }
+  const nf=Q('desk','#nofast'); if(nf){ const v=eb(lin(t,6.16,6.5)); nf.setAttribute('opacity',cl(v)); nf.setAttribute('transform',`translate(480 230) scale(${0.4+0.6*v})`); }
+  [10.08,10.68,11.72].forEach((a,i)=>{ const c=Q('three','#ck'+i); if(!c) return; const v=eb(lin(t,a,a+0.3)); c.setAttribute('opacity', i===1&&t>=12.44?0:cl(v)); c.setAttribute("transform",`translate(${[200,540,880][i]} 720) scale(${0.4+0.6*v})`); });
+  const xx=Q('three','#xx'); if(xx){ const v=eb(lin(t,12.44,12.75)); xx.setAttribute('opacity',cl(v)); xx.setAttribute("transform",`translate(540 720) scale(${0.4+0.6*v})`); }
+  const g3=Q('three','#glow3'); if(g3) g3.setAttribute('opacity', t>=12.44?0.06:0.25);
+  const ga=Q('three','#gauge'); if(ga) ga.setAttribute('opacity',lin(t,14.3,14.6));
+  QA('cable','#flowA circle').forEach((c,i)=>c.setAttribute('cx',60+((i*70+t*420)%680)));
+  QA('cable','#flowB circle').forEach((c,i)=>c.setAttribute('cx',60+((i*180+t*60)%680)));
+  const gA=Q('cable','#gwA'), gB=Q('cable','#gwB'); const u=lin(t,16.0,19.4);
+  if(gA){ const h=200*eo(Math.min(1,u*1.6)); gA.setAttribute('y',112-h); gA.setAttribute('height',h); }
+  if(gB){ const h=200*0.12*u; gB.setAttribute('y',112-h); gB.setAttribute('height',h); }
+  const ch=Q('cable','#cheap'); if(ch){ const v=eb(lin(t,17.44,17.75)); ch.setAttribute('opacity',cl(v)); }
+  const ot=Q('cable','#other'); if(ot) ot.setAttribute('opacity',lin(t,18.5,18.8));
+  stamp($('stQ'),t,16.44,19.5,-5);
+  const f4=1-0.9*eo(lin(t,22.68,23.3)); const b2=Q('laptop','#b2'), pw=Q('laptop','#pw');
+  if(b2){ const h=700*f4; b2.setAttribute('y',880-h); b2.setAttribute('height',h); const cc=f4<0.5?'#FF4B4B':'#2FD08A'; b2.setAttribute('fill',cc); pw.setAttribute('fill',cc); pw.textContent=(f4>0.95?'25':(25*f4).toFixed(1).replace('.',','))+' Вт'; }
+  const b1=Q('laptop','#b1'); if(b1){ b1.setAttribute('y',180); b1.setAttribute('height',700); }
+  stamp($('stN'),t,23.12,24.3,4);
+  const ts=Q('fin','#tsec'); if(ts) ts.textContent = Math.max(0,10-Math.floor(Math.max(0,t-24.68)*3));
+  const pd=Q('fin','#padl'); if(pd){ const v=eb(lin(t,24.5,24.85)); pd.setAttribute('transform',`translate(540 820) scale(${0.3+0.7*v})`); }
+  pop($('fin'),t,27.36,{dy:40,from:.7});
+  $('hud').style.visibility='visible';
+  $('hv').textContent = t>=22.68 && t<24.3 ? '×10 МЕДЛЕННЕЕ' : '3 ЧАСА'; $('hud').style.color='#FF4B4B'; $('hud').style.borderColor='#FF4B4B';
+  const pulse=a=>1+0.1*Math.sin(lin(t,a,a+0.35)*Math.PI); $('hud').style.transform=`scale(${pulse(2.64)*pulse(12.44)*pulse(22.68)})`;
+  const fl=$('fl'); if(t<7){ const ph=(t%3.2)/3.2; fl.style.opacity= t>0.3 ? Math.max(0,1-ph*3):0; fl.style.transform=`translateY(${30*ph}px)`; } else fl.style.opacity=0;
+  document.querySelectorAll('.pt').forEach((g,i)=>{ const x=+g.dataset.x,y=+g.dataset.y,s=+g.dataset.s; const b=Math.sin(t*3+i)*4, sq=1+0.03*Math.sin(t*3+i+1.5); g.setAttribute('transform',`translate(${x} ${y+b}) scale(${s} ${s*sq})`);
+    const e=g.querySelector('.eyes'); if(g.dataset.sleep!=='1'){ const bl=((t+i*0.7)%3.1)<0.12; e.setAttribute('transform',bl?'translate(0 -2) scale(1 .1)':''); } });
+  subs2(t);
+}
+window.frame=frame;
+</script></body></html>
