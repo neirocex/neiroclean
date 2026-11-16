@@ -186,8 +186,9 @@ public static class Cleaner
             new()
             {
                 Id = "shaders", Title = "Кэш шейдеров видеокарты",
-                Description = "NVIDIA, AMD, DirectX. Пересоздастся сам — первый запуск игры может быть на пару секунд дольше.",
+                Description = "NVIDIA, AMD, DirectX. Этот кэш нужен, чтобы игры быстрее загружались и меньше нагружали процессор. После очистки он наполнится заново, но игры могут дольше загружаться и подтормаживать. Чисти осознанно, например при проблемах с графикой.",
                 Level = Level.Safe,
+                Default = false,
                 Measure = () => ShaderDirs.Sum(d => DirSize(d)),
                 Clean = log => ShaderDirs.Sum(d => CleanDir(d, log)),
             },
@@ -253,13 +254,21 @@ public static class Cleaner
 
     // ---------- Точка восстановления ----------
 
-    public static bool CreateRestorePoint(Action<string> log)
+    /// <summary>
+    /// Создаёт точку восстановления и проверяет, что она действительно появилась.
+    /// Windows по умолчанию не создаёт новую точку, если с прошлой прошло меньше суток, и при этом не выдаёт ошибку.
+    /// Возвращает: 1 — создана, 0 — не создана (Windows пропустила или отключена защита), -1 — ошибка.
+    /// </summary>
+    public static int CreateRestorePoint(Action<string> log)
     {
         var code = RunPowerShell(
             "Enable-ComputerRestore -Drive \"$env:SystemDrive\\\" -ErrorAction SilentlyContinue; " +
-            "Checkpoint-Computer -Description 'NeiroClean' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop",
+            "$a = (Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Sort-Object SequenceNumber | Select-Object -Last 1).SequenceNumber; " +
+            "Checkpoint-Computer -Description 'NeiroClean' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop; " +
+            "$b = (Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Sort-Object SequenceNumber | Select-Object -Last 1).SequenceNumber; " +
+            "if ($b -ne $null -and $b -ne $a) { exit 0 } else { exit 3 }",
             log);
-        return code == 0;
+        return code == 0 ? 1 : code == 3 ? 0 : -1;
     }
 
     // ---------- Служебное ----------

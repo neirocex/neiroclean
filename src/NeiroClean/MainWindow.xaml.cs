@@ -85,7 +85,9 @@ public partial class MainWindow : Window
 
     private void OnNav(object sender, RoutedEventArgs e)
     {
-        if (PageAnalyze == null) return;
+        if (PageAnalyze == null || PageBattery == null || PageFound == null) return;
+        PageFound.Visibility = NavFound.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PageBattery.Visibility = NavBattery.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PageAnalyze.Visibility = NavAnalyze.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PageClean.Visibility = NavClean.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PageBig.Visibility = NavBig.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -161,7 +163,12 @@ public partial class MainWindow : Window
 
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
         timer.Tick += (_, _) =>
+        {
             StatusText.Text = $"Найдено {Fmt.Count(Interlocked.Read(ref progress.Files))} файлов · {Fmt.Bytes(Interlocked.Read(ref progress.Bytes))} · {progress.Current}";
+            // На экране «Что мы нашли» путь не показываем — только счётчики
+            if (!FindBtn.IsEnabled)
+                FoundStatus.Text = $"Сканирую… найдено {Fmt.Count(Interlocked.Read(ref progress.Files))} файлов · {Fmt.Bytes(Interlocked.Read(ref progress.Bytes))}";
+        };
         timer.Start();
 
         try
@@ -696,8 +703,10 @@ public partial class MainWindow : Window
         if (RestorePoint.IsChecked == true)
         {
             BusyText.Text = "Создаю точку восстановления Windows…\nЭто может занять минуту.";
-            var ok = await Task.Run(() => Cleaner.CreateRestorePoint(Log));
-            Log(ok ? "Точка восстановления создана" : "Точку восстановления создать не удалось — продолжаю");
+            var rp = await Task.Run(() => Cleaner.CreateRestorePoint(Log));
+            Log(rp == 1 ? "Точка восстановления создана"
+                : rp == 0 ? "Новая точка не создана: Windows обычно создаёт их не чаще раза в сутки или защита системы отключена — продолжаю"
+                : "Точку восстановления создать не удалось — продолжаю");
         }
 
         foreach (var item in sel)
@@ -722,6 +731,7 @@ public partial class MainWindow : Window
         var real = Math.Max(0, Cleaner.FreeSpace(sysRoot) - freeBefore);
         var shown = Math.Max(freed, real);
         Log($"Итого освобождено: {Fmt.Bytes(shown)}");
+        OnFreed(shown);
 
         BusyTitle.Text = $"Освобождено {Fmt.Bytes(shown)}";
         BusyText.Text = string.Join("\n", lines);
@@ -730,6 +740,7 @@ public partial class MainWindow : Window
 
         LoadDrives();
         await MeasureCleanup();
+        if (_result != null && _found != null) BuildFound();
         CleanTotal.Text = $"Готово! Освобождено {Fmt.Bytes(shown)}. " + CleanTotal.Text.Replace("Можно освободить", "Осталось");
     }
 
