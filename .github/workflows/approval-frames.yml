@@ -1,0 +1,39 @@
+name: Visual approval frames
+on:
+  push:
+    branches: [tools/video-render]
+    paths: ['.github/workflows/approval-frames.yml']
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - name: Capture real HTML composition
+        working-directory: marketing/video/remote
+        shell: python
+        run: |
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import base64
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch(channel="msedge", headless=True)
+              page = browser.new_page(viewport={"width":1080,"height":1920}, device_scale_factor=1)
+              page.goto(Path("scene.html").resolve().as_uri())
+              page.evaluate("document.fonts.ready")
+              media = base64.b64encode(Path("app_screen.png").read_bytes()).decode()
+              page.evaluate("(src)=>window.configure({duration:32,media:{kind:'image',src:src}})", "data:image/png;base64,"+media)
+              page.evaluate("document.querySelectorAll('.shot')[2].querySelector('.pill').textContent='КАРТА ПРИЛОЖЕНИЯ · ТЕСТ 24 МБ'")
+              for name,t in [("01-hook.png",2.5),("02-app.png",14.5),("03-result.png",24)]:
+                  page.evaluate("(t)=>window.renderAt(t)",t)
+                  data=page.screenshot(type="png")
+                  text=base64.b64encode(data).decode()
+                  for i in range(0,len(text),48000):
+                      print("STILL:"+name+":"+str(i//48000)+":"+text[i:i+48000])
+              browser.close()
