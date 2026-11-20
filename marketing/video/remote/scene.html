@@ -1,0 +1,167 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Нейроцех · UI story</title>
+<style>
+@font-face{font-family:Inter;src:url(assets/Inter.ttf)}
+*{box-sizing:border-box}body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:Inter,"Segoe UI","DejaVu Sans",sans-serif;color:#fff;background:#0b0f19}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0b0f19}
+#room{position:absolute;inset:-80px;filter:blur(30px);background:radial-gradient(ellipse at 20% 30%,#27364c99,transparent 52%),radial-gradient(ellipse at 85% 65%,#53385288,transparent 45%),linear-gradient(110deg,#090b13,#121c2a);transform:scale(1.1)}
+#room:after{content:"";position:absolute;left:200px;top:340px;width:720px;height:700px;border:38px solid #303a4a;border-radius:38px;box-shadow:0 500px 0 100px #1b1723,0 0 160px #648cbb66}
+#tint{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#76152c99,#1a070bbf)}
+#visual{position:absolute;inset:0}.shot{position:absolute;inset:0;visibility:hidden;transform-origin:center}
+.title{position:absolute;top:280px;left:90px;right:90px;font-size:78px;font-weight:850;letter-spacing:-.055em;line-height:1.08}
+.window{position:absolute;top:600px;left:65px;width:950px;border-radius:30px;background:linear-gradient(125deg,#242730ee,#14161df5 65%);border:1px solid #ffffff24;box-shadow:0 60px 120px #0009,inset 0 1px #ffffff18;overflow:hidden}
+.bar{height:78px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#ffffff04;border-bottom:1px solid #ffffff0d;font-size:25px;color:#cdd0d9}.controls{font-size:27px;letter-spacing:20px}
+.body{padding:48px}.crumb{color:#999fac;font-size:22px;margin-bottom:48px}.disk{display:flex;gap:30px;align-items:center;padding:25px;border:1px solid #ffffff12;border-radius:20px;background:#ffffff05}.drive{width:130px;height:99px;border-radius:16px;background:linear-gradient(155deg,#d4d7de,#7b818c 40%,#363c47);box-shadow:inset 0 3px #fff9,0 10px 0 #1c212a;position:relative}.drive:after{content:"";position:absolute;left:15px;right:15px;bottom:18px;height:7px;border-radius:10px;background:#102518;box-shadow:0 0 5px #32ff85}
+.label{flex:1;font-size:30px}.capacity{font-size:23px;color:#afb3be;margin-top:14px}.meter{height:17px;margin-top:18px;background:#080a10;border-radius:8px;overflow:hidden}.fill{height:100%;background:#ff2e4c;box-shadow:0 0 18px #ff2e4c55;border-radius:8px}
+.pill{position:absolute;border-radius:999px;padding:20px 34px;background:#ff2e4c;color:#fff;font-size:35px;font-weight:850;box-shadow:0 12px 60px #ff2e4c44;border:1px solid #ffffff33;white-space:nowrap}.pill.white{background:#fff;color:#12131a;box-shadow:0 12px 70px #ffffff22}.pill.green{background:#22c55e;color:#04170c;box-shadow:0 12px 65px #22c55e44}
+.row{display:flex;align-items:center;gap:25px;padding:30px 12px;border-bottom:1px solid #ffffff10;font-size:27px}.row b{margin-left:auto}.icon{width:62px;height:62px;border-radius:15px;background:linear-gradient(130deg,#766aaf,#252e48);box-shadow:inset 0 1px #ffffff55}.button{display:inline-block;padding:19px 30px;border-radius:12px;background:#fff;color:#11131a;font-size:25px;font-weight:800}.muted{color:#a8adb9;font-size:25px;line-height:1.5}
+#captions{position:absolute;z-index:8;left:75px;right:75px;top:1570px;height:170px;display:flex;flex-wrap:wrap;gap:0 .28em;align-content:center;justify-content:center;font-size:64px;font-weight:850;line-height:1.16;letter-spacing:-.04em;text-align:center;text-shadow:0 4px 3px #000,0 0 14px #000;-webkit-text-stroke:1px #0008}
+#captions span{color:#9ca3af}#captions .past,#captions .active{color:#fff}#captions .active.key,#captions .active.alert{color:#ff2e4c}#stage.success #captions .active.key{color:#22c55e}
+#cursor{position:absolute;width:66px;height:86px;z-index:6;filter:drop-shadow(0 5px 6px #0009);transform-origin:7px 6px}
+#ripple{position:absolute;width:85px;height:85px;border:3px solid #fff9;border-radius:100%;z-index:5;pointer-events:none}
+#cut{position:absolute;inset:0;background:#0b0f19d9;backdrop-filter:blur(20px);z-index:7;display:grid;place-content:center;font-size:116px;font-weight:900;color:#ff2e4c;text-shadow:0 0 55px #ff2e4c44;letter-spacing:-.05em}
+#cta{position:absolute;top:1370px;left:135px;right:135px;text-align:center;background:#fff;color:#101219;padding:24px;border-radius:20px;font-size:43px;font-weight:850;box-shadow:0 25px 80px #ffffff22}
+#appBox{height:630px;background:#10131b;position:relative;overflow:hidden}#appBox img,#appBox video{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+#placeholder{position:absolute;inset:0;padding:70px 50px;background:linear-gradient(125deg,#212530,#11141b)}
+.blocks{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;height:240px;margin-top:35px}.blocks div{border-radius:12px;background:#7e3c4e;padding:25px;font-size:26px}.blocks div+div{background:#354b67}
+#focus{position:absolute;inset:32% 4% 6% 4%;border:3px solid #ffffffaa;border-radius:16px;box-shadow:0 0 0 1000px #0003;pointer-events:none}
+</style>
+<div id="stage"><div id="room"></div><div id="tint"></div><main id="visual">
+<section class="shot"><div class="title">Места хватит?</div><div class="pill" style="top:440px;right:100px">ДО 212 ГБ · НА КОНСОЛИ</div>
+<div class="window"><div class="bar">Этот компьютер <span class="controls">— □ ×</span></div><div class="body"><div class="crumb">Устройства и диски · Тестовый пример</div><div class="disk"><div class="drive"></div><div class="label">Локальный диск (C:)<div class="meter"><div class="fill" style="width:83.2%"></div></div><div class="capacity">84 ГБ свободно из 500 ГБ</div></div></div></div></div><div class="pill white" style="top:1060px;left:150px">Свободно всего 84 ГБ</div></section>
+<section class="shot"><div class="title">Удалить любимую игру?</div><div class="window" style="top:540px"><div class="bar">Установленные приложения <span class="controls">— □ ×</span></div><div class="body"><div class="row"><div class="icon"></div>Любимая игра <b>96 ГБ</b></div><div class="row"><div class="icon"></div>Другая игра <b>38 ГБ</b></div><div style="margin-top:40px;text-align:right"><span class="button">Удалить</span></div><p class="muted">Расчёт перед удалением</p></div></div><div class="pill" id="calc" style="top:1110px;left:150px">84 + 96 = 180 ГБ</div></section>
+<section class="shot"><div class="title">Что занимает место?</div><div class="window" id="appWindow" style="top:495px"><div class="bar">Карта диска <span class="controls">— □ ×</span></div><div id="appBox"><div id="placeholder"><b style="font-size:34px">Место для кадра приложения</b><p class="muted">Предпросмотр композиции</p><div class="blocks"><div>Клипы и кэш<br><b>132 ГБ</b></div><div>Игры<br><b>96 ГБ</b></div></div></div><img id="appImage" hidden><video id="appVideo" muted playsinline hidden></video><div id="focus"></div></div></div><div class="pill white" style="top:1220px;right:110px">Вот самый большой блок</div></section>
+<section class="shot"><div class="title">132 гигабайта находок</div><div class="window"><div class="bar">Выбранные файлы <span class="controls">— □ ×</span></div><div class="body"><div class="row">✓ Клипы и записи <b>98 ГБ</b></div><div class="row">✓ Проверенный кэш <b>24 ГБ</b></div><div class="row">✓ Временные файлы <b>10 ГБ</b></div><p class="muted">Искусственные данные для демонстрации</p></div></div><div class="pill white" style="top:1130px;left:130px">Проверяем перед удалением</div></section>
+<section class="shot"><div class="title">Игра на месте</div><div class="window"><div class="bar">Этот компьютер <span class="controls">— □ ×</span></div><div class="body"><div class="disk"><div class="drive"></div><div class="label">Локальный диск (C:)<div class="meter"><div class="fill" id="resultBar"></div></div><div class="capacity" id="resultText"></div></div></div></div></div><div class="pill green" style="top:1060px;left:180px">✓ СВОБОДНО 216 ГБ</div></section>
+<section class="shot"><div class="title">Посмотри, что занимает<br>место на твоём ПК</div><div class="window" style="top:640px"><div class="bar">Проверка диска <span class="controls">— □ ×</span></div><div class="body"><div class="row">Карта диска <b>✓</b></div><div class="row">Крупные файлы <b>✓</b></div><div class="row">Проверенный кэш <b>✓</b></div></div></div><div class="pill green" style="top:1170px;right:120px">БЕСПЛАТНАЯ ВЕРСИЯ</div></section>
+</main><div id="cta">Ссылка в профиле</div><svg id="cursor" viewBox="0 0 66 86"><path d="M7 5v61l16-15 12 27 12-6-13-27h23Z" fill="#fff" stroke="#12151c" stroke-width="4" stroke-linejoin="round"/></svg><div id="ripple"></div><div id="cut"></div><div id="captions"></div></div>
+<script>
+const baseDuration = 32;
+const sceneStarts = [0, 6.9, 11.4, 16.4, 21.8, 25.1];
+const defaultGroups = [
+ [0,'ДЛЯ GTA 6 НА'],[1.15,'КОНСОЛИ МОЖЕТ ПОНАДОБИТЬСЯ'],[2.41,'ДО 212 ГИГОВ'],[3.49,'СВОБОДНОГО МЕСТА.'],
+ [4.16,'УЖЕ СОБРАЛСЯ СНОСИТЬ'],[5.22,'ЛЮБИМЫЕ ИГРЫ?'],[6.18,'ПОГОДИ.'],
+ [6.9,'СМОТРИ НА ТЕСТОВОМ'],[7.78,'ДИСКЕ. СВОБОДНО'],[8.41,'84 ГИГА.'],[9.13,'СНЕСЁМ ИГРУ НА 96'],[10.00,'ПОЛУЧИМ 180.'],[10.60,'ВСЁ РАВНО МАЛО.'],
+ [11.48,'ОТКРЫВАЕМ КАРТУ ДИСКА.'],[12.86,'ВИДИШЬ БЛОК БОЛЬШЕ'],[14.16,'САМОЙ ИГРЫ?'],
+ [16.4,'ЭТО ЗАБЫТЫЕ ЗАПИСИ'],[17.54,'КАТОК. 132 ГИГА.'],[19.24,'ПЕРЕНОСИМ ИХ НА'],[20.34,'ДРУГОЙ ДИСК.'],
+ [21.8,'ТЕПЕРЬ СВОБОДНО 216.'],[23.60,'ИГРА НА МЕСТЕ.'],
+ [25.10,'ХОЧЕШЬ УЗНАТЬ, ЧТО'],[26.08,'У ТЕБЯ ЖРЁТ'],[26.86,'БОЛЬШЕ ВСЕГО МЕСТА?'],[27.87,'ОТКРОЙ КАРТУ И'],[28.61,'ТКНИ В САМЫЙ'],[29.30,'БОЛЬШОЙ БЛОК.'],[30.02,'БЕСПЛАТНАЯ КАРТА ДИСКА'],[30.94,'ПО ССЫЛКЕ В ПРОФИЛЕ.']
+];
+const clamp = x => Math.min(1, Math.max(0,x));
+const cubic = x => 1-(1-clamp(x))**3;
+const back = x => 1+2.70158*(clamp(x)-1)**3+1.70158*(clamp(x)-1)**2;
+const $ = s => document.querySelector(s);
+const all = s => [...document.querySelectorAll(s)];
+const shots = all('.shot'), stamps = [];
+
+const particles = Array.from({length:54},(_,i)=>[i*137.51%1080,i*313.97%1920,4+(i%6)*3,1+i%3]);
+let duration = baseDuration, cueGroups = null;
+let anchors = [[0,0],[baseDuration,baseDuration]];
+function convert(value, from) {
+ const to = 1-from;
+ const end = anchors.findIndex(point=>point[from]>=value);
+ if(end===0) return anchors[0][to];
+ if(end<0) return anchors.at(-1)[to];
+ const a = anchors[end-1], b = anchors[end];
+ const weight = (value-a[from])/(b[from]-a[from]);
+ return a[to]+weight*(b[to]-a[to]);
+}
+window.configure = options => {
+ duration = options.duration;
+ cueGroups = options.captions || null;
+ anchors = [[0,0], ...(options.anchors || []), [baseDuration,duration]];
+ if (anchors.some((point,i)=>point.length!==2 || point.some((v,j)=>
+     !Number.isFinite(v) || (i>0 && v<=anchors[i-1][j])))) {
+  throw new Error('Timeline anchors must increase strictly on both axes.');
+ }
+};
+window.events = () => [
+ ...sceneStarts.slice(1).map(t=>[convert(t,0),'whoosh']),
+ ...stamps.map(s=>[convert(Number(s.dataset.pop),0),'thud']),
+ [Math.max(0,duration-2.8),'ding']
+];
+function captions(real,t){
+ const groups = cueGroups || defaultGroups;
+ const now = cueGroups ? real : t;
+ let index = groups.findLastIndex(group=>group[0]<=now);
+ const el = $('#captions');
+ el.replaceChildren();
+ if(index<0 || real>=duration-.15 || (!cueGroups && t>=31.85)) return;
+ const [start,value] = groups[index];
+ const words = Array.isArray(value) ? value : value.split(' ').map(word=>[word]);
+ const end = groups[index+1]?.[0] ?? (cueGroups ? duration : baseDuration);
+ const ratio = clamp((now-start)/Math.max(.01,end-start));
+ words.forEach(([word,at],i)=>{
+  const span = document.createElement('span');
+  const active = at===undefined ? Math.min(words.length-1,Math.floor(ratio*words.length)) === i
+      : now>=at && (words[i+1]?.[1] ?? end)>now;
+  span.className = active ? 'active' : (at===undefined ? i<Math.floor(ratio*words.length) : now>=at) ? 'past' : '';
+  if (/\d|GTA|ЗАПИСИ|ПРОФИЛЕ/.test(word)) span.classList.add('key');
+  if (/МАЛО|СНОСИТЬ/.test(word)) span.classList.add('alert');
+  span.textContent=word.toLocaleLowerCase('ru-RU');
+  el.append(span);
+ });
+}
+
+const baseConfigure = window.configure;
+window.configure = async options => {
+ baseConfigure(options);
+ const media = options.media;
+ if (!media) return;
+ const node = media.kind === 'video' ? $('#appVideo') : $('#appImage');
+ node.hidden = false;
+ await new Promise((resolve,reject)=>{
+  node.addEventListener(media.kind === 'video' ? 'loadeddata' : 'load',resolve,{once:true});
+  node.addEventListener('error',()=>reject(new Error('Cannot load app media')),{once:true});
+  node.src = media.src;
+ });
+ $('#placeholder').hidden = true;
+};
+window.renderAt = async real => {
+ const t = convert(real,1);
+ const index = sceneStarts.findLastIndex(start=>start<=t), u=t-sceneStarts[index];
+ shots.forEach((shot,i)=>{
+  const a = i===index ? cubic(u/.7) : i===index-1 ? 1-cubic(u/.7) : 0;
+  shot.style.visibility = a>0?'visible':'hidden';
+  shot.style.opacity = a;
+  shot.style.filter='blur('+(1-a)*8+'px)';
+  shot.style.transform='scale('+(i===index ? .94+.06*back(u/.85):1+.045*(1-a))+')';
+  const win=shot.querySelector('.window');
+  win.style.transform='translateY('+Math.sin(real*.75)*9+'px) rotate('+Math.sin(real*.35)*.45+'deg) scale('+(1+.025*cubic(Math.max(0,t-sceneStarts[i])/5))+')';
+ });
+ $('#tint').style.opacity=1-cubic((t-20)/4);
+ $('#room').style.transform='scale(1.1) translate('+Math.sin(real*.1)*14+'px, '+Math.cos(real*.14)*9+'px)';
+ const free=84+132*cubic((t-21.8)/1.5);
+ $('#resultBar').style.width=(1-free/500)*100+'%';
+ $('#resultBar').style.background='#22c55e';
+ $('#resultText').textContent=Math.round(free)+' ГБ свободно из 500 ГБ';
+ $('#stage').classList.toggle('success',index>=4);
+ const jump=cubic((t-11.7)/1.7);
+ $('#appWindow').style.transform += ' scale('+(1+.11*jump)+') translate('+(-18*jump)+'px, '+(-18*jump)+'px)';
+ $('#focus').style.opacity=clamp((t-13)/.5);
+ const action=t<11.4?10.1:22.15;
+ const phase=cubic((t-action+1)/.9);
+ const x=390+430*phase,y=t<11.4?1060-140*phase:1200-210*phase;
+ $('#cursor').style.left=x+'px';$('#cursor').style.top=y+'px';
+ const click=clamp((t-action)/.3);
+ $('#cursor').style.transform='scale('+(1-.1*Math.sin(click*Math.PI))+')';
+ $('#cursor').style.opacity=index===1||index===2||index===4?1:0;
+ $('#ripple').style.left=x-38+'px';$('#ripple').style.top=y-35+'px';
+ $('#ripple').style.opacity=t>=action&&t<action+.4?1-click:0;
+ $('#ripple').style.transform='scale('+(.3+click)+')';
+ const cuts=[[5.95,6.8,'НЕ УДАЛЯЙ'],[16.8,17.65,'ХЛАМ']];
+ const cut=cuts.find(([a,b])=>t>=a&&t<b);
+ $('#cut').style.opacity=cut?1:0;
+ $('#cut').textContent=cut?.[2]||'';
+ const c=cubic((real-duration+2.8)/.5);
+ $('#cta').style.opacity=c;$('#cta').style.transform='translateY('+30*(1-c)+'px)';
+ captions(real,t);
+ const video=$('#appVideo');
+ if(index===2&&!video.hidden&&video.readyState>=2){
+  const target=Math.min(video.duration-.04,Math.max(0,real-convert(11.4,0)));
+  if(Math.abs(video.currentTime-target)>.005){
+   await new Promise(resolve=>{video.addEventListener('seeked',resolve,{once:true});video.currentTime=target;});
+  }
+ }
+};
+window.renderAt(0);
+</script>

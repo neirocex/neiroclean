@@ -1,0 +1,49 @@
+name: Remote video render
+on:
+  push:
+    branches: [tools/video-render]
+    paths: ['marketing/video/remote/**', '.github/workflows/video-render.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: remote-video-render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install renderer
+        run: python -m pip install -r marketing/video/remote/requirements.txt
+      - name: Render and verify MP4
+        working-directory: marketing/video/remote
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $job = Get-Content job.json | ConvertFrom-Json
+          $arguments = @('render.py', '--voice', 'voice.mp3', '--timeline', 'timing.json', '--output', 'output.mp4')
+          if ($job.preview) { $arguments += @('--preview', [string]$job.preview) }
+          if ($job.start) { $arguments += @('--start', [string]$job.start) }
+          python -u @arguments
+          if ($LASTEXITCODE -ne 0) { throw 'Render failed' }
+          python -c "import imageio_ffmpeg,subprocess; subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-i','output.mp4','-f','null','-'],check=True)"
+          if ($LASTEXITCODE -ne 0) { throw 'Decode check failed' }
+      - name: Return rendered file
+        working-directory: marketing/video/remote
+        shell: python
+        run: |
+          import base64, hashlib, pathlib
+          path = pathlib.Path('output.mp4')
+          raw = path.read_bytes()
+          if len(raw) > 25*1024*1024:
+              raise RuntimeError('Output exceeds the 25 MiB log transfer limit')
+          print('VIDEO_SHA256:' + hashlib.sha256(raw).hexdigest())
+          encoded = base64.b64encode(raw).decode()
+          for i in range(0, len(encoded), 48000):
+              print('VIDEO_CHUNK:' + str(i//48000) + ':' + encoded[i:i+48000])
+          print('VIDEO_END:' + str(len(raw)))
