@@ -20,6 +20,11 @@ jobs:
           python-version: '3.12'
       - name: Install renderer
         run: python -m pip install -r marketing/video/remote/requirements.txt
+      - name: Align voice words
+        working-directory: marketing/video/remote
+        run: |
+          python -m pip install sherpa-onnx==1.13.8
+          python -u align.py
       - name: Render and verify MP4
         working-directory: marketing/video/remote
         shell: pwsh
