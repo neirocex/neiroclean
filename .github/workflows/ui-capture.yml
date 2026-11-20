@@ -19,6 +19,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory capture-host -Force | Out-Null
+          $appXaml = Get-Content src/NeiroClean/App.xaml -Raw
+          ($appXaml -replace 'StartupUri="[^"]*"', '') | Set-Content src/NeiroClean/App.xaml
           @'
           <Project Sdk="Microsoft.NET.Sdk">
             <PropertyGroup>
@@ -46,7 +48,6 @@ jobs:
               Directory.CreateDirectory("captures");
               var app = new NeiroClean.App();
               app.InitializeComponent();
-              app.StartupUri = null;
               var window = new NeiroClean.MainWindow();
               window.Width = 1400;
               window.Height = 900;
@@ -86,6 +87,8 @@ jobs:
               encoder.Frames.Add(BitmapFrame.Create(bitmap));
               using var output = File.Create(Path.Combine("captures", name));
               encoder.Save(output);
+              output.Close();
+              Console.WriteLine("CAPTURE_BEGIN:" + name + ":" + Convert.ToBase64String(File.ReadAllBytes(Path.Combine("captures", name))) + ":CAPTURE_END");
             }
           }
           '@ | Set-Content capture-host/Program.cs
@@ -99,11 +102,6 @@ jobs:
             $process.Kill()
             throw "UI capture timed out"
           }
+          Get-Content capture-stdout.txt
           Get-Content capture-stderr.txt
           if ($process.ExitCode -ne 0) { throw "UI capture failed" }
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: neiroclean-windows-ui
-          path: captures
-          if-no-files-found: warn
