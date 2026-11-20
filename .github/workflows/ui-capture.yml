@@ -1,0 +1,105 @@
+name: Windows UI capture
+on:
+  push:
+    branches: [tools/windows-ui-capture]
+    paths: ['.github/workflows/ui-capture.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Create WPF capture host
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory capture-host -Force | Out-Null
+          @'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <OutputType>WinExe</OutputType>
+              <TargetFramework>net8.0-windows</TargetFramework>
+              <UseWPF>true</UseWPF>
+              <ImplicitUsings>enable</ImplicitUsings>
+            </PropertyGroup>
+            <ItemGroup><ProjectReference Include="../src/NeiroClean/NeiroClean.csproj" /></ItemGroup>
+          </Project>
+          '@ | Set-Content capture-host/Capture.csproj
+          @'
+          using System.IO;
+          using System.Reflection;
+          using System.Windows;
+          using System.Windows.Controls;
+          using System.Windows.Media;
+          using System.Windows.Media.Imaging;
+          using System.Windows.Threading;
+          class Capture {
+            [STAThread] static void Main() {
+              Directory.CreateDirectory("captures");
+              var app = new NeiroClean.App();
+              app.InitializeComponent();
+              app.StartupUri = null;
+              var window = new NeiroClean.MainWindow();
+              window.Width = 1400;
+              window.Height = 900;
+              var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+              timer.Tick += async (_, _) => {
+                timer.Stop();
+                try {
+                  Save(window, "01-found.png");
+                  ((RadioButton)window.FindName("NavAnalyze")).IsChecked = true;
+                  await Task.Delay(500);
+                  Save(window, "02-analysis.png");
+                  var folder = Path.Combine(Path.GetTempPath(), "NeiroCleanCapture");
+                  Directory.CreateDirectory(folder);
+                  foreach (var name in new[] { "Clips", "Games", "Cache" })
+                    Directory.CreateDirectory(Path.Combine(folder, name));
+                  File.WriteAllBytes(Path.Combine(folder, "Clips", "demo.bin"), new byte[13*1024*1024]);
+                  File.WriteAllBytes(Path.Combine(folder, "Games", "demo.bin"), new byte[9*1024*1024]);
+                  File.WriteAllBytes(Path.Combine(folder, "Cache", "demo.bin"), new byte[2*1024*1024]);
+                  var scan = typeof(NeiroClean.MainWindow).GetMethod("Scan", BindingFlags.NonPublic | BindingFlags.Instance);
+                  await (Task)scan.Invoke(window, new object[] { folder });
+                  await Task.Delay(1000);
+                  Save(window, "03-map-test-data.png");
+                  File.WriteAllText("captures/context.txt", "Real WPF interface. Map uses small synthetic test files in a temporary folder.");
+                } catch (Exception error) {
+                  File.WriteAllText("captures/error.txt", error.ToString());
+                  Environment.ExitCode = 1;
+                } finally { app.Shutdown(Environment.ExitCode); }
+              };
+              timer.Start();
+              app.Run(window);
+            }
+            static void Save(Window window, string name) {
+              window.UpdateLayout();
+              var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+              bitmap.Render(window);
+              var encoder = new PngBitmapEncoder();
+              encoder.Frames.Add(BitmapFrame.Create(bitmap));
+              using var output = File.Create(Path.Combine("captures", name));
+              encoder.Save(output);
+            }
+          }
+          '@ | Set-Content capture-host/Program.cs
+      - name: Build capture host
+        run: dotnet build capture-host/Capture.csproj -c Release -o capture-bin
+      - name: Open application and capture
+        shell: pwsh
+        run: |
+          $process = Start-Process capture-bin/Capture.exe -PassThru
+          if (-not $process.WaitForExit(90000)) {
+            $process.Kill()
+            throw "UI capture timed out"
+          }
+          if ($process.ExitCode -ne 0) { throw "UI capture failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neiroclean-windows-ui
+          path: captures
+          if-no-files-found: warn
